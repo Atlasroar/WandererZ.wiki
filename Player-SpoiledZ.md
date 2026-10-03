@@ -5,7 +5,6 @@ the current in-game season from [Fabric Seasons](https://modrinth.com/mod/fabric
 [Serene Seasons](https://modrinth.com/mod/serene-seasons) (either one works — see
 [Requirements](#requirements)).
 
-**Note:** Serene Seasons support is part of an open pull request and not yet merged into a release.
 
 ## How spoilage works
 
