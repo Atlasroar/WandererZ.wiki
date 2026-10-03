@@ -2,7 +2,7 @@
 
 ## Leveling up
 
-You gain **LevelZ experience** from vanilla activities (mining, fighting, farming, fishing, brewing, etc. — depending on config) as well as from **Jobs** (see [Jobs](Player-Jobs)). Once you collect enough experience you level up, which awards **skill points** you can freely allocate.
+You gain **WandererZ experience** from vanilla activities (mining, fighting, farming, fishing, brewing, etc. — depending on config) as well as from **Jobs** (see [Jobs](Player-Jobs)). Once you collect enough experience you level up, which awards **skill points** you can freely allocate.
 
 ## Skills
 

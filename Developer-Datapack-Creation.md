@@ -1,0 +1,578 @@
+# Datapack Creation
+
+WandererZ is made up of three formerly-separate mods (core WandererZ, Jobs, RPG Difficulty), and each one
+exposes its own datapack folder for overriding default settings. Player-attribute-affecting settings are
+changed via the config files instead (see [Configuration](Player-Configuration)); everything else listed
+below can be overridden per-world with a datapack.
+
+If you don't know how to create a datapack, check out the
+[Minecraft Wiki Data Pack article](https://minecraft.wiki/w/Data_Pack) and try making your first one for
+the vanilla game before tackling any of the sections below.
+
+---
+
+## 1. WandererZ (core) datapacks
+
+Folder path: `data\wandererz\FOLDER\YOURFILE.json`
+
+Caution! Make sure you name the files differently than the existing ones.
+
+Each locking file can choose its depending skill except for the mining and brewing list. The available
+skills are:
+
+* health
+* strength
+* agility
+* defense
+* stamina
+* luck
+* archery
+* trade
+* smithing
+* mining
+* farming
+* alchemy
+
+There are 7 different folders for different locking things:
+
+1. block
+2. entity
+3. item
+4. brewing
+5. mining
+6. smithing
+7. crafting
+
+### 1. Block
+
+The block category stands for the use of a few vanilla blocks. Example:
+
+```json
+{
+    "replace": false,
+    "skill": "smithing",
+    "level": 10,
+    "block": "minecraft:anvil"
+}
+```
+
+"replace": has to be "true" if you want to overwrite the default setting.\
+"skill": has to be one of the skills listed above.\
+"level": is the level when the player unlocks the interaction of the block.\
+"block": has to be one of the following strings:\
+``
+"minecraft:anvil","minecraft:barrel","minecraft:beacon","minecraft:beehive","minecraft:blast_furnace","minecraft:brewing_stand",
+"minecraft:cartography_table","minecraft:cauldron","minecraft:composter","minecraft:enchanting_table","minecraft:grindstone","minecraft:lectern",
+"minecraft:loom","minecraft:pumpkin","minecraft:smithing_table","minecraft:smoker","minecraft:stonecutter","minecraft:fletching_table","minecraft:crafting_table"
+``
+
+It will only cancel the interaction with the block. Custom block restrictions are also supported:
+
+```json
+{
+    "replace": false,
+    "skill": "smithing",
+    "level": 10,
+    "block": "minecraft:custom_block",
+    "object": "modid:blockid"
+}
+```
+
+The enchanting table list takes an unlocking-level list inside its json file:
+
+```json
+"enchanting": [
+    5,
+    10,
+    18
+]
+```
+
+### 2. Entity
+
+Locks interaction with the set entity. Example:
+
+```json
+{
+    "replace": false,
+    "skill": "farming",
+    "level": 7,
+    "entity": "minecraft:cow"
+}
+```
+
+"entity": has to be one of the following strings:\
+``
+"minecraft:cow","minecraft:mooshroom","minecraft:sheep","minecraft:snow_golem","minecraft:villager","minecraft:wandering_trader",
+"minecraft:axolotl","minecraft:piglin","minecraft:wolf","minecraft:tadpole","minecraft:allay","minecraft:goat"
+``
+
+Custom entity restrictions are also supported:
+
+```json
+{
+    "replace": false,
+    "skill": "smithing",
+    "level": 10,
+    "entity": "minecraft:custom_entity",
+    "object": "modid:entityid"
+}
+```
+
+### 3. Item
+
+Locks the use of items. Example:
+
+```json
+{
+    "replace": false,
+    "skill": "archery",
+    "level": 10,
+    "item": "minecraft:crossbow"
+}
+```
+
+"item": has to be one of the following strings:\
+``
+"minecraft:bow","minecraft:bucket,"minecraft:crossbow","minecraft:dragon_breath","minecraft:elytra","minecraft:fishing_rod",
+"minecraft:flint_and_steel","minecraft:shield","minecraft:totem_of_undying","minecraft:shears","minecraft:compass","minecraft:trident"
+``
+
+There are also 4 special categories: `armor`, `axe`, `sword`, `tool`. Example:
+
+```json
+{
+    "replace": false,
+    "skill": "defense",
+    "level": 8,
+    "item": "minecraft:armor",
+    "material": "iron"
+}
+```
+
+It takes a fifth argument called "material" to determine which material of items will be locked. Each of
+these items has to be in the corresponding fabric item tag.
+
+Custom item restrictions are also supported — use them only if the previous two options don't work:
+
+```json
+{
+    "replace": false,
+    "skill": "smithing",
+    "level": 10,
+    "item": "minecraft:custom_item",
+    "object": "modid:itemid"
+}
+```
+
+### 4. Brewing
+
+Locks the use of brewing ingredient items at the brewing table. Example:
+
+```json
+{
+    "replace": false,
+    "level": 4,
+    "item": [
+        "minecraft:golden_carrot"
+    ]
+}
+```
+
+It locks the slots of the brewing table, so players can't insert items to brew the resulting potion before
+they reach the level. See the [Brewing Wiki](https://minecraft.wiki/w/Brewing) for the list of brewing
+items. Hardcoded to the alchemy skill.
+
+### 5. Mining
+
+Locks the drop from blocks. Example:
+
+```json
+{
+    "replace": false,
+    "level": 5,
+    "block": [
+        "minecraft:coal_ore",
+        "minecraft:coal_block",
+        "minecraft:deepslate_coal_ore"
+    ]
+}
+```
+
+The player can still break the listed blocks, but they won't drop anything and the block-breaking process
+is 50% slower (by default).
+
+### 6. Smithing
+
+Restricts crafting items at the smithing table. Example:
+
+```json
+{
+    "replace": false,
+    "level": 20,
+    "item": [
+        "minecraft:netherite_sword",
+        "minecraft:netherite_pickaxe"
+    ]
+}
+```
+
+Locks the crafting recipe of the smithing table, so players can't pull out crafted result items before
+they reach the level. Hardcoded to the smithing skill.
+
+### 7. Crafting
+
+Restricts crafting items at the crafting table and player GUI. Example:
+
+```json
+{
+    "replace": false,
+    "level": 4,
+    "skill": "luck",
+    "item": [
+        "minecraft:stick",
+        "minecraft:wooden_axe"
+    ]
+}
+```
+
+### Disable access to entities
+
+To permanently disable access to an entity, set the skill requirement higher than the `maxLevel` property
+configured in `wandererz.json5`.
+
+### Full list of available entities
+
+See [`data/wandererz`](https://github.com/Atlasroar/LevelZ/tree/1.20/src/main/resources/data/wandererz)
+in the repo for the current built-in defaults.
+
+### Example Datapack
+
+Check out the [`exampleDatapack`](https://github.com/Atlasroar/LevelZ/tree/1.20/exampleDatapack) folder for
+an example of how it can look. Every level is set to 0 in this pack.
+
+### Advancement criteria
+
+WandererZ provides two advancement criterion triggers, `wandererz:level` and `wandererz:skill`.
+
+The first one triggers when the player reaches the set level:
+
+```json
+"criteria": {
+    "levelexample": {
+        "trigger": "wandererz:level",
+        "conditions": {
+            "level": 100
+        }
+    }
+}
+```
+
+The second one triggers when the player reaches the set skill level:
+
+```json
+"criteria": {
+    "otherlevelexample": {
+        "trigger": "wandererz:skill",
+        "conditions": {
+            "skill_name": "health",
+            "skill_level": 20
+        }
+    }
+}
+```
+
+### Dev-mode tip for easier datapack creation
+
+In the config, there is a developer-mode setting. When enabled, hover over an item/block in the creative
+menu and press F8 (default key) to append that item/block's id to `idlist.json` in your Minecraft folder —
+handy for building datapack JSON files without hunting down ids manually.
+
+---
+
+## 2. Jobs datapacks
+
+Folder path: `data\jobsaddon\FOLDER\YOURFILE.json`
+
+Caution! Make sure you name the files differently than the existing ones.
+
+There are 8 different folders, one per job:
+
+1. brewer
+2. builder
+3. farmer
+4. fisher
+5. lumberjack
+6. miner
+7. smither
+8. warrior
+
+The structure of each file is mostly the same but has a few per-job differences. Example:
+
+```json
+{
+    "5": {
+        "replace": false,
+        "items": [
+            "minecraft:iron_sword"
+        ]
+    }
+}
+```
+
+The key (`"5"` in this example) is the experience given for each qualifying action within that job. Set
+`"replace"` to `true` to overwrite the default datapack shipped by the mod. The meaning of the `"items"`
+list (or other lists) depends on which job folder it's in — e.g. within `smither` it's item outputs from
+the anvil/smithing table, within `fisher` it's catchable fish items.
+
+### 1. Brewer
+
+Defines `"effects"` for potion brewing at the brewing table and `"enchantments"` for enchanting items at
+the enchantment table.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "effects": [
+            "minecraft:regeneration",
+            "minecraft:speed",
+            "minecraft:water_breathing"
+        ]
+    },
+    "10": {
+        "replace": false,
+        "effects": [
+            "minecraft:fire_resistance",
+            "minecraft:poison"
+        ],
+        "enchantments": [
+            "minecraft:sharpness",
+            "minecraft:fire_aspect"
+        ]
+    }
+}
+```
+
+### 2. Builder
+
+Defines `"blocks"` for placing blocks on the ground. Block tags can be used — put a `#` in front.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "blocks": [
+            "minecraft:grass_block",
+            "minecraft:dirt"
+        ]
+    },
+    "10": {
+        "replace": false,
+        "blocks": [
+            "minecraft:sand"
+        ]
+    }
+}
+```
+
+### 3. Farmer
+
+Defines `"items"` for block drops like wheat and `"crafting"` for craftable items including smoker outputs.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "items": [
+            "minecraft:wheat"
+        ],
+        "crafting": [
+            "minecraft:cake",
+            "minecraft:baked_potato"
+        ]
+    }
+}
+```
+
+### 4. Fisher
+
+Defines `"items"` for item drops while fishing, `"entities"` for killing entities, and `"crafting"` for
+craftable items.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "items": [
+            "minecraft:raw_cod"
+        ],
+        "entities": [
+            "minecraft:cod"
+        ],
+        "crafting": [
+            "minecraft:fishing_rod"
+        ]
+    }
+}
+```
+
+### 5. Lumberjack
+
+Defines `"blocks"` for breaking these blocks.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "blocks": [
+            "minecraft:birch_log"
+        ]
+    }
+}
+```
+
+### 6. Miner
+
+Defines `"blocks"` for breaking these blocks.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "blocks": [
+            "minecraft:coal_ore"
+        ]
+    }
+}
+```
+
+### 7. Smither
+
+Defines `"items"` for craftable items including other furnace outputs.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "items": [
+            "minecraft:netherite_sword",
+            "minecraft:iron_ingot"
+        ]
+    }
+}
+```
+
+### 8. Warrior
+
+Defines `"entities"` for killing them.
+
+```json
+{
+    "5": {
+        "replace": false,
+        "entities": [
+            "minecraft:zombie"
+        ]
+    }
+}
+```
+
+### Tags
+
+A few built-in tags provide extra hooks:
+
+- `fisher_crafting_items` — items which can be crafted, used for fisher experience
+- `farmer_crafting_items` — items which can be crafted and are not a food item, for farmer experience
+- `farmer_breaking_items` — items which are a drop from plant blocks and their instances, for farmer experience
+- `builder_placing_blocks` — blocks which the builder can place for experience
+- `miner_breaking_blocks` — blocks which the miner can break for experience
+
+### Restriction
+
+You can restrict recipes by their id from granting Jobs experience. The file goes in a folder called
+`restricted`:
+
+```json
+{
+    "replace": false,
+    "recipes": [
+        "minecraft:golden_sword"
+    ]
+}
+```
+
+### Advancement criterion
+
+Jobs provides an advancement criterion trigger called `jobsaddon:job_up`. It triggers when the player
+reaches the set job level.
+
+```json
+"criteria": {
+    "miner_level_100": {
+        "trigger": "jobsaddon:job_up",
+        "conditions": {
+            "job_name": "miner",
+            "job_level": 100
+        }
+    }
+}
+```
+
+---
+
+## 3. RPG Difficulty datapacks
+
+Folder path: `data\rpgdifficulty\difficulty\YOURFILE.json`
+
+Most RPG Difficulty settings are global (config file), but per-dimension overrides require a datapack.
+Boss modifiers apply to all mobs in the `c:bosses` common entity-type tag. If the mod is used on a server,
+turning `timeFactor` to 0 is recommended.
+
+Settings which can be overridden per-dimension:
+
+- `distanceCoordinatesX`
+- `distanceCoordinatesZ`
+- `increasingDistance`
+- `distanceFactor`
+- `increasingTime`
+- `timeFactor`
+- `heightDistance`
+- `heightFactor`
+- `maxFactorHealth`
+- `maxFactorDamage`
+- `maxFactorProtection`
+- `maxFactorSpeed`
+- `startingFactor`
+- `startingDistance`
+- `startingTime`
+- `startingHeight`
+- `positiveHeightIncreasion`
+- `negativeHeightIncreasion`
+
+Example — stronger, faster-scaling Nether difficulty:
+
+```json
+{
+    "dimension": "minecraft:the_nether",
+    "increasingDistance": 300,
+    "distanceFactor": 0.1,
+    "increasingTime": 60,
+    "timeFactor": 0.05,
+    "heightDistance": 30,
+    "heightFactor": 0.1,
+    "maxFactorHealth": 3.0,
+    "maxFactorDamage": 3.0,
+    "maxFactorProtection": 1.5,
+    "maxFactorSpeed": 2.0,
+    "startingFactor": 1.0,
+    "startingDistance": 0,
+    "startingTime": 0,
+    "startingHeight": 62,
+    "positiveHeightIncreasion": true,
+    "negativeHeightIncreasion": true
+}
+```
+
+See [Player: RPG Difficulty](Player-RpgDifficulty) for what each of these config fields controls in plain
+language.

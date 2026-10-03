@@ -1,14 +1,14 @@
 # Configuration
 
-LevelZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with [Mod Menu](https://modrinth.com/mod/modmenu). Since v1.6.0 a single **LevelZ** entry in Mod Menu opens a small chooser screen with three buttons:
+WandererZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with [Mod Menu](https://modrinth.com/mod/modmenu). Since v1.6.0 a single **WandererZ** entry in Mod Menu opens a small chooser screen with three buttons:
 
-- **LevelZ** — opens the original LevelZ config (`LevelzConfig`, saved as `config/levelz.json`)
+- **WandererZ** — opens the original WandererZ config (`WandererzConfig`, saved as `config/wandererz.json`)
 - **Jobs** — opens the Jobs config (`JobsAddonConfig`, saved as `config/jobsaddon.json`)
 - **Rpg Difficulty** — opens the RPG Difficulty config (`RpgDifficultyConfig`, saved as `config/rpgdifficulty.json`)
 
-This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all three config screens now live under the single `levelz` id.
+This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all three config screens now live under the single `wandererz` id.
 
-## Notable LevelZ options
+## Notable WandererZ options
 - XP gain rates per activity (mining, combat, farming, fishing, brewing, etc.)
 - Per-skill point effect scaling (health, strength, agility, defense, stamina, luck, archery, trade, smithing, mining, farming, alchemy)
 - Max level / max skill points
@@ -24,7 +24,7 @@ This chooser exists because Mod Menu can only register one config screen per mod
 | `jobXPBaseCost` / `jobXPCostMultiplicator` / `jobXPExponent` / `jobXPMaxCost` | 100 / 0.5 / 2 / 0 | XP curve: `base + multiplicator * level^exponent` (capped at `jobXPMaxCost` if non-zero) |
 | `<job>XP` (e.g. `minerXP`, `farmerXP`, ...) | varies | Default XP granted per job-related action |
 | `xpMultiplicator` | 3 | Vanilla XP granted per job level, times job level |
-| `levelZXPMultiplicator` | 3 | LevelZ XP granted per job level, times job level |
+| `levelZXPMultiplicator` | 3 | WandererZ XP granted per job level, times job level |
 | `moneyMultiplicator` | 20 | Numismatic Overhaul currency granted per job level (if installed) |
 | `allowMaxLvlProgress` | false | Allow continuing to earn job XP past max level |
 
@@ -42,7 +42,7 @@ See [Jobs](Player-Jobs) for how these options affect gameplay.
 | `allowRandomValues` / `randomChance` / `randomFactor` | false / 10% / 10% | Optional random swing on the final factor |
 | `extraXp` / `maxXPFactor` | true / 2.0 | Grant bonus vanilla XP scaled by the health multiplier, capped at 2x |
 | `dropMoreLoot` / `moreLootChance` / `maxLootChance` | false / 0.02 / 0.7 | Extra loot table rolls, chance scales with mob level/multiplier |
-| `levelFactor` / `playerRadius` | 0.0 / 100 | Only applies when LevelZ/PlayerEx is loaded — scales mobs by nearby players' level instead of/alongside distance-time-height |
+| `levelFactor` / `playerRadius` | 0.0 / 100 | Only applies when WandererZ/PlayerEx is loaded — scales mobs by nearby players' level instead of/alongside distance-time-height |
 | `allowSpecialZombie` / `bigZombieChance` / `speedZombieChance` | true / 10% / 10% | Chance to spawn oversized or speed-variant zombies |
 | `dynamicBossModification` / `dynamicBossModificator` / `bossMaxFactor` | true / 0.3 / 3.0 | Each nearby player further scales boss (incl. Wither/Ender Dragon) attributes |
 | `excludedEntity` | `the_bumblezone:cosmic_crystal_entity` | Entities excluded from all scaling |

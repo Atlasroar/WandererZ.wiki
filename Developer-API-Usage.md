@@ -1,13 +1,13 @@
 # API Usage
 
-This page shows the actual access-interface APIs used to bridge `net.levelz` and `net.jobsaddon` (and that third-party addons can also hook into, since both are implemented on vanilla entity classes via Mixin and are safe to cast against on any `PlayerEntity`/`ServerPlayerEntity`).
+This page shows the actual access-interface APIs used to bridge `net.wandererz` and `net.jobsaddon` (and that third-party addons can also hook into, since both are implemented on vanilla entity classes via Mixin and are safe to cast against on any `PlayerEntity`/`ServerPlayerEntity`).
 
-## Granting LevelZ XP / levels from other code
+## Granting WandererZ XP / levels from other code
 
-`net.levelz.access.PlayerSyncAccess` is implemented on `PlayerEntity` and lets any code (including Jobs) grant LevelZ progression without depending on LevelZ's internal stats manager:
+`net.wandererz.access.PlayerSyncAccess` is implemented on `PlayerEntity` and lets any code (including Jobs) grant WandererZ progression without depending on WandererZ's internal stats manager:
 
 ```java
-package net.levelz.access;
+package net.wandererz.access;
 
 public interface PlayerSyncAccess {
     void syncStats(boolean syncDelay);
@@ -16,7 +16,7 @@ public interface PlayerSyncAccess {
 }
 ```
 
-Usage from `net.jobsaddon.jobs.JobsManager#addJobExperienceLevels` — granting LevelZ XP proportional to a job level-up:
+Usage from `net.jobsaddon.jobs.JobsManager#addJobExperienceLevels` — granting WandererZ XP proportional to a job level-up:
 
 ```java
 if (ConfigInit.CONFIG.levelZXPMultiplicator > 0)
@@ -92,7 +92,7 @@ TreeChopEvents.AFTER_CHOP.register((world, player, pos, state, data, felled) -> 
 
 Both mods use Fabric's networking API with their own custom payload classes:
 
-- `net.levelz.network.PlayerStatsClientPacket` / `PlayerStatsServerPacket`
+- `net.wandererz.network.PlayerStatsClientPacket` / `PlayerStatsServerPacket`
 - `net.jobsaddon.network.JobsClientPacket` / `JobsServerPacket`
 
 Example — pushing a job-sync packet to the client after a server-side change (used throughout `JobsManager`, `PlayerManagerMixin`, `CommandInit`):
@@ -101,13 +101,13 @@ Example — pushing a job-sync packet to the client after a server-side change (
 JobsServerPacket.writeS2CJobPacket(jobsManager, serverPlayerEntity);
 ```
 
-Both packet namespaces are self-contained (`jobsaddon:*` / `levelz:*` channel identifiers) and do not collide.
+Both packet namespaces are self-contained (`jobsaddon:*` / `wandererz:*` channel identifiers) and do not collide.
 
 ## Advancement criteria
 
 Both mods register custom advancement criteria so datapacks/advancements can react to level-ups:
 
-- `net.levelz.criteria.LevelZCriterion` / `SkillCriterion` (+ their `*Predicate`s)
+- `net.wandererz.criteria.WandererZCriterion` / `SkillCriterion` (+ their `*Predicate`s)
 - `net.jobsaddon.criteria.JobUpCriterion` / `JobPredicate`
 
 `JobUpCriterion` is triggered from `JobsManager#addJobXP` on every job level-up:
@@ -128,14 +128,14 @@ newJobsManager.setJobLevel("miner", jobsManager.getJobLevel("miner"));
 newJobsManager.setJobXP("miner", keepInventory ? jobsManager.getJobXP("miner") : 0);
 ```
 
-## RpgDifficulty reading LevelZ levels (`PlayerStatsManagerAccess`)
+## RpgDifficulty reading WandererZ levels (`PlayerStatsManagerAccess`)
 
-`net.rpgdifficulty.mixin.compat.ChangeAttributeMixin` is the reverse direction of the bridge: a mixin in the *RpgDifficulty* package reading state from LevelZ's own `net.levelz.access.PlayerStatsManagerAccess`, scaling a mob's health/damage/protection factor by the average overall level of players within `playerRadius`:
+`net.rpgdifficulty.mixin.compat.ChangeAttributeMixin` is the reverse direction of the bridge: a mixin in the *RpgDifficulty* package reading state from WandererZ's own `net.wandererz.access.PlayerStatsManagerAccess`, scaling a mob's health/damage/protection factor by the average overall level of players within `playerRadius`:
 
 ```java
 double level = ((PlayerStatsManagerAccess) playerEntity).getPlayerStatsManager().getOverallLevel();
 ```
 
-This mixin is runtime-gated by `RpgDifficultyMixinPlugin` on `FabricLoader.isModLoaded("levelz")`, which is always `true` in the merged jar — see [RpgDifficulty Integration](Developer-RpgDifficulty-Integration) for why that's intended.
+This mixin is runtime-gated by `RpgDifficultyMixinPlugin` on `FabricLoader.isModLoaded("wandererz")`, which is always `true` in the merged jar — see [RpgDifficulty Integration](Developer-RpgDifficulty-Integration) for why that's intended.
 
 See [Architecture](Developer-Architecture) for the full package/mixin map these APIs live in.

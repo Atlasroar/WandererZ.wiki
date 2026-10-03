@@ -1,6 +1,6 @@
 # Player Guide
 
-LevelZ turns vanilla Minecraft progression into an RPG-style leveling system, and now ships the **Jobs** and **RPG Difficulty** systems built in (no separate downloads).
+WandererZ turns vanilla Minecraft progression into an RPG-style leveling system, and now ships the **Jobs** and **RPG Difficulty** systems built in (no separate downloads).
 
 | Section | What it covers |
 |---|---|
@@ -8,7 +8,7 @@ LevelZ turns vanilla Minecraft progression into an RPG-style leveling system, an
 | [Levels & Skills](Player-Levels-And-Skills) | How XP/leveling works, the 10 skills and what they do |
 | [Jobs](Player-Jobs) | The 8 jobs, how to get employed, job XP, job rewards |
 | [RPG Difficulty](Player-RpgDifficulty) | Distance/time/height mob scaling, bosses, special zombies, extra XP/loot |
-| [Configuration](Player-Configuration) | The in-game config screens (LevelZ + Jobs + RPG Difficulty) and server-side options |
+| [Configuration](Player-Configuration) | The in-game config screens (WandererZ + Jobs + RPG Difficulty) and server-side options |
 | [Compatibility](Player-Compatibility) | Supported/compatible mods and built-in resource pack compat |
 | [FAQ](Player-FAQ) | Common questions |
 

@@ -16,4 +16,5 @@
 - [API Usage](Developer-API-Usage)
 - [JobsAddon Integration](Developer-JobsAddon-Integration)
 - [RpgDifficulty Integration](Developer-RpgDifficulty-Integration)
+- [Datapack Creation](Developer-Datapack-Creation)
 - [Build & Release](Developer-Build-And-Release)

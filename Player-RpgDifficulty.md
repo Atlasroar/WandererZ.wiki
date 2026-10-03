@@ -12,9 +12,9 @@ Each mob's health, damage, and armor/protection factors increase based on, by de
 
 These factors stack (up to configurable maximums) and apply separately per dimension if configured. An optional random swing (`allowRandomValues`) can nudge the final factor up or down for extra unpredictability.
 
-## LevelZ-powered scaling (always on when merged)
+## WandererZ-powered scaling (always on when merged)
 
-Since RPG Difficulty is now part of the same jar as LevelZ, its LevelZ-aware scaling mode is **always active**: instead of (or in addition to) distance/time/height, nearby players' overall LevelZ level feeds into the same health/damage/protection factors via `levelFactor` and `playerRadius`. This replaces what used to be an optional "install both mods" behavior — see [Developer: RPG Difficulty Integration](Developer-RpgDifficulty-Integration) for the technical detail.
+Since RPG Difficulty is now part of the same jar as WandererZ, its WandererZ-aware scaling mode is **always active**: instead of (or in addition to) distance/time/height, nearby players' overall WandererZ level feeds into the same health/damage/protection factors via `levelFactor` and `playerRadius`. This replaces what used to be an optional "install both mods" behavior — see [Developer: RPG Difficulty Integration](Developer-RpgDifficulty-Integration) for the technical detail.
 
 If the third-party [PlayerEx](https://modrinth.com/mod/playerex) mod is installed, its attribute levels are used instead, including extra scaling for bosses and the Ender Dragon.
 

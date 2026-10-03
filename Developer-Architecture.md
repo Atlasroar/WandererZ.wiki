@@ -1,23 +1,23 @@
 # Architecture & Internal Jar Breakdown
 
-LevelZ v1.6.0+ ships as a single jar (`levelz-<version>+<mc>.jar`) under Fabric mod id **`levelz`**, but internally it is composed of three previously-separate codebases that still live in their own Java packages and resource namespaces. This page documents how the jar is actually laid out.
+WandererZ v1.6.0+ ships as a single jar (`wandererz-<version>+<mc>.jar`) under Fabric mod id **`wandererz`**, but internally it is composed of three previously-separate codebases that still live in their own Java packages and resource namespaces. This page documents how the jar is actually laid out.
 
 ## Top-level package split
 
 ```
-net.levelz.*        – the original LevelZ mod (player levels, skills, stats)
+net.wandererz.*        – the original WandererZ mod (player levels, skills, stats)
 net.jobsaddon.*     – the former JobsAddon mod (job system), merged in v1.5.0
 net.rpgdifficulty.* – the former RpgDifficulty mod (mob difficulty scaling), merged in v1.6.0
 ```
 
 These are **fully disjoint namespaces** — including several intentionally-duplicated class *names* (`ConfigInit`, `EventInit`, `RenderInit`, `TagInit`, `CriteriaInit`, `CommandInit`, `JsonReaderInit`, `MobEntityMixin`, `LivingEntityMixin`, `ServerWorldMixin` exist once under each relevant package). This is legal in Java and was a deliberate choice during both merges: each mod's own classes stay self-contained rather than being combined into one, which kept the merges mechanical/low-risk (see [JobsAddon Integration](Developer-JobsAddon-Integration) and [RpgDifficulty Integration](Developer-RpgDifficulty-Integration)).
 
-### `net.levelz` subpackages
+### `net.wandererz` subpackages
 | Package | Responsibility |
 |---|---|
 | `access` | Mixin-implemented interfaces exposed as a public API (`PlayerSyncAccess`, `PlayerStatsManagerAccess`, `PlayerListAccess`, `PlayerBreakBlockAccess`, `PlayerDropAccess`, `MobEntityAccess`) |
 | `compat` | REI/EMI recipe plugin integration |
-| `config` | `LevelzConfig` (Cloth Config `@Config`) + the combined `ModMenuIntegration` |
+| `config` | `WandererzConfig` (Cloth Config `@Config`) + the combined `ModMenuIntegration` |
 | `criteria` | Custom advancement criteria/predicates for skill-based advancements |
 | `data` | `LevelLoader`/`LevelLists` — data-driven XP tables |
 | `entity` / `entity.render` | `LevelExperienceOrbEntity` and its renderer |
@@ -48,7 +48,7 @@ These are **fully disjoint namespaces** — including several intentionally-dupl
 |---|---|
 | `access` | `EntityAccess` / `ZombieEntityAccess` (mob-level NBT state), `ScreenAccess` (lets `RpgDifficultyConfigScreen` add the clock widget to the generic `Screen`) |
 | `api` | `MobStrengthener` — the core static methods that scale a mob's attributes, XP drop, and loot, invoked from mixins |
-| `config` | `RpgDifficultyConfig` (Cloth Config `@Config`), `RpgDifficultyConfigScreen` (factored out of the original `ModMenuApi` entrypoint so LevelZ's combined chooser can reuse it), `ConfigClock` (in-game-time widget) |
+| `config` | `RpgDifficultyConfig` (Cloth Config `@Config`), `RpgDifficultyConfigScreen` (factored out of the original `ModMenuApi` entrypoint so WandererZ's combined chooser can reuse it), `ConfigClock` (in-game-time widget) |
 | `data` | `DifficultyLoader` — data-driven per-dimension difficulty overrides |
 | `mixin.*` | 20 mixins across the root package, `access`, `client`, `compat`, and `entity` — see below |
 
@@ -56,7 +56,7 @@ These are **fully disjoint namespaces** — including several intentionally-dupl
 
 Three separate Mixin config JSONs ship in the jar and are all declared in `fabric.mod.json`'s `"mixins"` array:
 
-- `levelz.mixins.json` — package `net.levelz.mixin`, plugin `net.levelz.mixin.LevelzMixinPlugin`
+- `wandererz.mixins.json` — package `net.wandererz.mixin`, plugin `net.wandererz.mixin.WandererzMixinPlugin`
 - `jobsaddon.mixins.json` — package `net.jobsaddon.mixin`, plugin `net.jobsaddon.mixin.compat.JobsAddonMixinPlugin`
 - `rpgdifficulty.mixins.json` — package `net.rpgdifficulty.mixin`, plugin `net.rpgdifficulty.mixin.compat.RpgDifficultyMixinPlugin`
 
@@ -72,14 +72,14 @@ For RpgDifficulty, two mixins are gated:
 
 | Mixin | Only applied if loaded |
 |---|---|
-| `compat.ChangeAttributeMixin` | `levelz` — **always true post-merge**, see [RpgDifficulty Integration](Developer-RpgDifficulty-Integration) |
+| `compat.ChangeAttributeMixin` | `wandererz` — **always true post-merge**, see [RpgDifficulty Integration](Developer-RpgDifficulty-Integration) |
 | `compat.PlayerExCompatMixin` | `playerex` |
 
 All other Jobs mixins (`PlayerManagerMixin`, `PlayerEntityMixin`, `ServerPlayerEntityMixin`, `FishingBobberEntityMixin`, the screen-handler mixins, `BlockMixin`, `TntBlockMixin`, `SweetBerryBushBlockMixin`, `ComposterBlockMixin`) and all other RpgDifficulty mixins (the entity-attribute, zombie/creeper/guardian/wither/ender-dragon/projectile mixins, `ServerWorldMixin`, `ChunkRegionMixin`, `ScreenMixin`, `ZombieEntityRendererMixin`, `SpawnHelperMixin`) always apply.
 
 ## Resource namespaces
 
-Resource/data pack namespaces are **independent of the Fabric mod id** — they key off the `assets/<namespace>` / `data/<namespace>` folder name, not the owning mod. So `assets/jobsaddon/*`, `data/jobsaddon/*`, and `assets/rpgdifficulty/*` continue to work unmodified inside the `levelz`-id jar; nothing needed renaming here. Lang files merge globally by key across every `assets/*/lang/<locale>.json`. RpgDifficulty's `data/c/tags/entity_types/bosses.json` uses Fabric's shared common-tag convention (`c` namespace, not `rpgdifficulty`) with `"replace": false`, so it merges additively with any other mod/datapack contributing to the same tag.
+Resource/data pack namespaces are **independent of the Fabric mod id** — they key off the `assets/<namespace>` / `data/<namespace>` folder name, not the owning mod. So `assets/jobsaddon/*`, `data/jobsaddon/*`, and `assets/rpgdifficulty/*` continue to work unmodified inside the `wandererz`-id jar; nothing needed renaming here. Lang files merge globally by key across every `assets/*/lang/<locale>.json`. RpgDifficulty's `data/c/tags/entity_types/bosses.json` uses Fabric's shared common-tag convention (`c` namespace, not `rpgdifficulty`) with `"replace": false`, so it merges additively with any other mod/datapack contributing to the same tag.
 
 The jar also bundles `resourcepacks/*_compat/` — eight small built-in resource packs (bakery, betterend, betternether, candlelight, earlystage, snuffles, supplementaries, vinery) that add job-restriction tag data for those mods' blocks/items when detected at runtime.
 
@@ -87,9 +87,9 @@ The jar also bundles `resourcepacks/*_compat/` — eight small built-in resource
 
 ```json
 "entrypoints": {
-  "main":   ["net.levelz.LevelzMain", "net.jobsaddon.JobsAddonMain", "net.rpgdifficulty.RpgDifficultyMain"],
-  "client": ["net.levelz.LevelzClient", "net.jobsaddon.JobsAddonClient", "net.rpgdifficulty.RpgDifficultyClient"],
-  "modmenu": ["net.levelz.config.ModMenuIntegration"]
+  "main":   ["net.wandererz.WandererzMain", "net.jobsaddon.JobsAddonMain", "net.rpgdifficulty.RpgDifficultyMain"],
+  "client": ["net.wandererz.WandererzClient", "net.jobsaddon.JobsAddonClient", "net.rpgdifficulty.RpgDifficultyClient"],
+  "modmenu": ["net.wandererz.config.ModMenuIntegration"]
 }
 ```
 
@@ -97,4 +97,4 @@ The jar also bundles `resourcepacks/*_compat/` — eight small built-in resource
 
 ## One important runtime detail: `FabricLoader.getModContainer(id)`
 
-Unlike resource namespaces, `FabricLoader.getModContainer(id)` **is** id-sensitive — it only resolves real registered Fabric mod ids. `net.jobsaddon.init.EventInit` uses this to register the 8 built-in compat resource packs via `ResourceManagerHelper.registerBuiltinResourcePack(...)`. Because the merged mod's id is `levelz` (not `jobsaddon`), all 8 call sites use `FabricLoader.getInstance().getModContainer("levelz")` — using the old `"jobsaddon"` id here would throw `NoSuchElementException` via `.orElseThrow()`. RpgDifficulty's source has no equivalent `getModContainer` calls, so no analogous fix was needed there.
+Unlike resource namespaces, `FabricLoader.getModContainer(id)` **is** id-sensitive — it only resolves real registered Fabric mod ids. `net.jobsaddon.init.EventInit` uses this to register the 8 built-in compat resource packs via `ResourceManagerHelper.registerBuiltinResourcePack(...)`. Because the merged mod's id is `wandererz` (not `jobsaddon`), all 8 call sites use `FabricLoader.getInstance().getModContainer("wandererz")` — using the old `"jobsaddon"` id here would throw `NoSuchElementException` via `.orElseThrow()`. RpgDifficulty's source has no equivalent `getModContainer` calls, so no analogous fix was needed there.

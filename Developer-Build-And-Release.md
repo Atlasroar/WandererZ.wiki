@@ -17,7 +17,7 @@
 ./gradlew runServer     # launch a dev server
 ```
 
-Build output: `build/libs/levelz-<mod_version>.jar` and `levelz-<mod_version>-sources.jar`.
+Build output: `build/libs/wandererz-<mod_version>.jar` and `wandererz-<mod_version>-sources.jar`.
 
 ## Versioning (SemVer)
 

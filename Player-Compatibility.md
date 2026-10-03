@@ -1,6 +1,6 @@
 # Compatibility
 
-LevelZ (with Jobs and RPG Difficulty integrated) interoperates with several other mods. None of these are required — they just unlock extra behavior when present. Note: RPG Difficulty's LevelZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
+WandererZ (with Jobs and RPG Difficulty integrated) interoperates with several other mods. None of these are required — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
 
 ## Optional gameplay-integration mods
 | Mod | What it unlocks |
@@ -11,13 +11,13 @@ LevelZ (with Jobs and RPG Difficulty integrated) interoperates with several othe
 | [Harvest Scythes](https://modrinth.com/mod/harvest-scythes) | Scythe item compat mixin for Farmer job XP |
 | [Numismatic Overhaul](https://modrinth.com/mod/numismatic-overhaul) | Job level-ups can grant in-game currency (`moneyMultiplicator` config) |
 | [NamePlate](https://modrinth.com/mod/nameplate) | RPG Difficulty reads a mob's displayed RPG level to scale bonus loot chance |
-| [PlayerEx](https://modrinth.com/mod/playerex) | RPG Difficulty uses PlayerEx attribute levels instead of LevelZ levels for mob scaling, including boss/Ender Dragon-specific scaling |
+| [PlayerEx](https://modrinth.com/mod/playerex) | RPG Difficulty uses PlayerEx attribute levels instead of WandererZ levels for mob scaling, including boss/Ender Dragon-specific scaling |
 
 These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
 
 ## Built-in resource pack compatibility
 
-LevelZ auto-registers built-in resource packs (visual/tag compatibility layers) when the following mods are detected, so their blocks/items work correctly with job restrictions out of the box:
+WandererZ auto-registers built-in resource packs (visual/tag compatibility layers) when the following mods are detected, so their blocks/items work correctly with job restrictions out of the box:
 
 - Bakery
 - BetterEnd
@@ -33,6 +33,6 @@ These packs are enabled by default and require no manual setup.
 ## UI/API integrations
 
 - **Mod Menu** — single combined config entry (see [Configuration](Player-Configuration))
-- **REI** / **EMI** — recipe viewer plugins for LevelZ's custom items
+- **REI** / **EMI** — recipe viewer plugins for WandererZ's custom items
 - **Jade** (WAILA) — shows level-related info when looking at relevant blocks
-- **libz** — shared tab-registry library used to add the LevelZ and Jobs inventory tabs
+- **libz** — shared tab-registry library used to add the WandererZ and Jobs inventory tabs
