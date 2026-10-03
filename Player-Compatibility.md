@@ -1,6 +1,12 @@
 # Compatibility
 
-WandererZ (with Jobs and RPG Difficulty integrated) interoperates with several other mods. None of these are required — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
+WandererZ (with Jobs, RPG Difficulty, and Tiered integrated) interoperates with several other mods. Most of these are optional — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
+
+## Required dependency
+
+| Mod | What it's used for |
+|---|---|
+| [AutoTag](https://www.curseforge.com/minecraft/mc-mods/autotag) | Provides the item tags (`c:pickaxes`, `c:armor`, etc.) that Tiered's tier modifiers key off of — required, install separately |
 
 ## Optional gameplay-integration mods
 | Mod | What it unlocks |
@@ -12,6 +18,8 @@ WandererZ (with Jobs and RPG Difficulty integrated) interoperates with several o
 | [Numismatic Overhaul](https://modrinth.com/mod/numismatic-overhaul) | Job level-ups can grant in-game currency (`moneyMultiplicator` config) |
 | [NamePlate](https://modrinth.com/mod/nameplate) | RPG Difficulty reads a mob's displayed RPG level to scale bonus loot chance |
 | [PlayerEx](https://modrinth.com/mod/playerex) | RPG Difficulty uses PlayerEx attribute levels instead of WandererZ levels for mob scaling, including boss/Ender Dragon-specific scaling |
+| [EasyAnvils](https://www.curseforge.com/minecraft/mc-mods/easy-anvils) | Tiered's reforge compat with EasyAnvils' custom anvil screen |
+| [TooltipFix](https://modrinth.com/mod/tooltipfix) | Tiered tooltip-rendering compat |
 
 These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
 

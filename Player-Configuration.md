@@ -1,12 +1,13 @@
 # Configuration
 
-WandererZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with [Mod Menu](https://modrinth.com/mod/modmenu). Since v1.6.0 a single **WandererZ** entry in Mod Menu opens a small chooser screen with three buttons:
+WandererZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with [Mod Menu](https://modrinth.com/mod/modmenu). Since v1.6.0 a single **WandererZ** entry in Mod Menu opens a small chooser screen with buttons for each merged system:
 
 - **WandererZ** — opens the original WandererZ config (`WandererzConfig`, saved as `config/wandererz.json`)
 - **Jobs** — opens the Jobs config (`JobsAddonConfig`, saved as `config/jobsaddon.json`)
 - **Rpg Difficulty** — opens the RPG Difficulty config (`RpgDifficultyConfig`, saved as `config/rpgdifficulty.json`)
+- **Tiered** — opens the Tiered config (`TieredConfig`, saved as `config/tiered.json`)
 
-This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all three config screens now live under the single `wandererz` id.
+This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all four config screens now live under the single `wandererz` id.
 
 ## Notable WandererZ options
 - XP gain rates per activity (mining, combat, farming, fishing, brewing, etc.)
@@ -48,3 +49,13 @@ See [Jobs](Player-Jobs) for how these options affect gameplay.
 | `excludedEntity` | `the_bumblezone:cosmic_crystal_entity` | Entities excluded from all scaling |
 
 See [RPG Difficulty](Player-RpgDifficulty) for how these options affect gameplay.
+
+## Notable Tiered options
+| Option | Default | Meaning |
+|---|---|---|
+| `wandererzReforgeModifier` | 0.01 | Reforge odds improvement per Smithing skill point (always active now that Tiered is bundled) |
+| `enableReforgingTab` | true | Show the dedicated inventory Reforging tab in addition to anvil-based reforging |
+| `tooltipBorders` | true | Render a colored border around tiered item tooltips matching the tier's color |
+| Per-tier weight/chance options | varies | Control how common each of the six tiers (common/uncommon/rare/epic/legendary/unique) is when rolled |
+
+See [Tiered](Player-Tiered) for how these options affect gameplay.

@@ -1,7 +1,7 @@
 # Datapack Creation
 
-WandererZ is made up of three formerly-separate mods (core WandererZ, Jobs, RPG Difficulty), and each one
-exposes its own datapack folder for overriding default settings. Player-attribute-affecting settings are
+WandererZ is made up of four formerly-separate mods (core WandererZ, Jobs, RPG Difficulty, Tiered), and each
+one exposes its own datapack folder for overriding default settings. Player-attribute-affecting settings are
 changed via the config files instead (see [Configuration](Player-Configuration)); everything else listed
 below can be overridden per-world with a datapack.
 
@@ -576,3 +576,161 @@ Example — stronger, faster-scaling Nether difficulty:
 
 See [Player: RPG Difficulty](Player-RpgDifficulty) for what each of these config fields controls in plain
 language.
+
+---
+
+## 4. Tiered datapacks
+
+Folder path: `data\tiered\item_attributes\FOLDER\YOURFILE.json`
+
+Tiered is entirely data-driven, which means you can add, modify, and remove tier modifiers as you see fit.
+Use any subfolder name you like under `item_attributes` to organize your files (the built-in defaults use
+folders like `all_armor`, `melee_weapons`, `ranged_weapons`, etc.) — Caution! Make sure you name the files
+differently than the existing ones.
+
+Here's an example modifier called "Hasteful," which grants additional dig speed when any of the valid
+tools are held:
+
+```json
+{
+  "id": "tiered:hasteful",
+  "verifiers": [
+    {
+      "tag": "c:pickaxes"
+    },
+    {
+      "tag": "c:shovels"
+    },
+    {
+      "tag": "c:axes"
+    }
+  ],
+  "weight": 10,
+  "style": {
+    "color": "GREEN"
+  },
+  "attributes": [
+    {
+      "type": "generic.dig_speed",
+      "modifier": {
+        "name": "tiered:hasteful",
+        "operation": "MULTIPLY_TOTAL",
+        "amount": 0.10
+      },
+      "optional_equipment_slots": [
+        "MAINHAND"
+      ]
+    }
+  ]
+}
+```
+
+### Attributes
+
+Tiered provides 3 custom attributes in addition to the vanilla ones: Dig Speed, Crit Chance, and Durability.
+Dig Speed increases block-breaking speed (think: haste), Crit Chance adds a random chance to crit when
+using a tool, and Durability increases the item's max durability.
+
+Available attribute types: `generic.armor`, `generic.armor_toughness`, `generic.dig_speed`,
+`tiered:generic.durable`, `generic.max_health`, `generic.movement_speed`, `reach-entity-attributes:reach`,
+`generic.luck`, `generic.attack_damage`, `tiered:generic.crit_chance`, `reach-entity-attributes:attack_range`,
+`tiered:generic.range_attack_damage`.
+
+### Verifiers
+
+A verifier (in the `"verifiers"` array of a modifier file) defines whether a given item or tag is valid for
+the modifier.
+
+A specific item ID can be specified with:
+
+```json
+"id": "minecraft:apple"
+```
+
+and a tag can be specified with:
+
+```json
+"tag": "c:helmets"
+```
+
+Tiered doesn't provide its own item tags, but [AutoTag](https://github.com/apace100/autotag) — a required
+dependency, bundled compatibility-wise but installed separately — generates several convention-based tags,
+documented on its own repo README. Example tags AutoTag provides: `c:tools`, `c:pickaxes`, `c:axes`,
+`c:shovels`, `c:hoes`, `c:swords`, `c:armor`, `c:helmets`, `c:chestplates`, `c:leggings`, `c:boots`, and
+several more.
+
+### Weight
+
+The `"weight"` field determines the commonness of the tier — higher weights increase the chance of being
+applied to an item, and vice versa.
+
+### Nbt
+
+Custom NBT can be added via `"nbtValues"`; it supports only string, boolean, integer, and double values.
+Caution! Once applied, NBT keys won't get removed if the modifier changes later — only the values update.
+
+```json
+"nbtValues": {
+  "Damage": 100,
+  "key": "value"
+}
+```
+
+### Tooltip borders
+
+Custom tooltip borders can be set via a resource pack:
+
+- The border texture has to be in the `assets\tiered\textures\gui` folder.
+- The definition has to be a JSON file placed inside the `assets\tiered\tooltips` folder.
+- `background_gradient` can also be set.
+- Gradients use hex color codes; see [this gist](https://gist.github.com/lopspower/03fb1cc0ac9f32ef38f4) for
+  transparency reference.
+- Check out the default datapack under
+  [`src/main/resources/assets/tiered/tooltips`](https://github.com/Atlasroar/LevelZ/tree/1.20/src/main/resources/assets/tiered/tooltips)
+  in the repo for examples.
+
+```json
+{
+    "tooltips": [
+        {
+            "index": 0,
+            "start_border_gradient": "FFBABABA",
+            "end_border_gradient": "FF565656",
+            "texture": "tiered_borders",
+            "decider": [
+                "set_the_id_here",
+                "tiered:common_armor"
+            ]
+        }
+    ]
+}
+```
+
+### Reforge items
+
+Reforging items into a different tier is done at the anvil, in a slot called "base" on the left and a slot
+called "addition" on the right. The addition slot only accepts items in the `tiered:reforge_addition` item
+tag. The base slot accepts the item's own reforging material if one exists in the datapack definition,
+otherwise it falls back to the `tiered:reforge_base_item` tag.
+
+Base-slot overrides go in `data\tiered\reforge_items\YOURFILE.json`:
+
+```json
+{
+  "items": [
+    "minecraft:bow"
+  ],
+  "base": [
+    "minecraft:string"
+  ]
+}
+```
+
+The `tiered:modifier_restricted` item tag can be used to exclude specific items from receiving modifiers at
+all, including reforging.
+
+### Commands
+
+`/tiered tier <players> common|uncommon|rare|epic|legendary|unique` — forces the target players' held item
+to roll the given tier.\
+`/tiered untier <players>` — removes the tier from the target players' held item.
