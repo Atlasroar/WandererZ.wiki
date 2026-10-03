@@ -1,6 +1,6 @@
 # Architecture & Internal Jar Breakdown
 
-WandererZ v2.1.0+ ships as a single jar (`wandererz-<version>+<mc>.jar`) under Fabric mod id **`wandererz`**, but internally it is composed of four previously-separate codebases that still live in their own Java packages and resource namespaces. This page documents how the jar is actually laid out.
+WandererZ v2.2.0+ ships as a single jar (`wandererz-<version>+<mc>.jar`) under Fabric mod id **`wandererz`**, but internally it is composed of five previously-separate codebases that still live in their own Java packages and resource namespaces. This page documents how the jar is actually laid out.
 
 ## Top-level package split
 
@@ -9,9 +9,10 @@ net.wandererz.*        – the original WandererZ mod (player levels, skills, st
 net.jobsaddon.*     – the former JobsAddon mod (job system), merged in v1.5.0
 net.rpgdifficulty.* – the former RpgDifficulty mod (mob difficulty scaling), merged in v1.6.0
 draylar.tiered.*    – the former Tiered mod (item rarity tiers + anvil reforging), merged in v2.1.0
+net.partyaddon.*    – the former PartyAddon mod (player parties/groups, shared XP), merged in v2.2.0
 ```
 
-These are **fully disjoint namespaces** — including several intentionally-duplicated class *names* (`ConfigInit`, `EventInit`, `RenderInit`, `TagInit`, `CriteriaInit`, `CommandInit`, `JsonReaderInit`, `MobEntityMixin`, `LivingEntityMixin`, `ServerWorldMixin` exist once under each relevant package). This is legal in Java and was a deliberate choice during every merge: each mod's own classes stay self-contained rather than being combined into one, which kept the merges mechanical/low-risk (see [JobsAddon Integration](Developer-JobsAddon-Integration), [RpgDifficulty Integration](Developer-RpgDifficulty-Integration), and [Tiered Integration](Developer-Tiered-Integration)). Note Tiered kept its upstream `draylar` package root (matching its own `maven_group`) rather than moving under `net` — the only merged addon not rooted there.
+These are **fully disjoint namespaces** — including several intentionally-duplicated class *names* (`ConfigInit`, `EventInit`, `RenderInit`, `TagInit`, `CriteriaInit`, `CommandInit`, `JsonReaderInit`, `MobEntityMixin`, `LivingEntityMixin`, `ServerWorldMixin` exist once under each relevant package). This is legal in Java and was a deliberate choice during every merge: each mod's own classes stay self-contained rather than being combined into one, which kept the merges mechanical/low-risk (see [JobsAddon Integration](Developer-JobsAddon-Integration), [RpgDifficulty Integration](Developer-RpgDifficulty-Integration), [Tiered Integration](Developer-Tiered-Integration), and [PartyAddon Integration](Developer-PartyAddon-Integration)). Note Tiered kept its upstream `draylar` package root (matching its own `maven_group`) rather than moving under `net` — the only merged addon not rooted there.
 
 ### `net.wandererz` subpackages
 | Package | Responsibility |
@@ -64,6 +65,19 @@ These are **fully disjoint namespaces** — including several intentionally-dupl
 | `screen` | Reforging tab screen + widgets |
 | `util` | `CommandInit` (`/tiered tier` / `/tiered untier`), `TieredItemTags`, `CustomEntityAttributes` |
 
+### `net.partyaddon` subpackages
+| Package | Responsibility |
+|---|---|
+| `access` | `GroupLeaderAccess` / `GroupManagerAccess` (per-player group state), `WorldMapAccess` (Xaero's World Map compat hook) |
+| `config` | `PartyAddonConfig` (Cloth Config `@Config`) |
+| `group` | `GroupManager` — core group/invite/membership state machine |
+| `init` | Registration classes (`/party join`/`/party leave` commands, compat, config, events, rendering) |
+| `mixin.compat` | `LevelExperienceOrbEntityMixin` (WandererZ XP-orb share hook), `GuiMapMixin`/`ControlsHandlerMixin` (Xaero's World Map), `LevelZServerPlayerEntityMixin` (name kept unchanged, see [PartyAddon Integration](Developer-PartyAddon-Integration)) |
+| `mixin.misc` / `mixin.player` | `ExperienceOrbEntityMixin`, `PlayerEntityMixin`, `PlayerManagerMixin`, `ServerPlayerEntityMixin`, `ServerWorldMixin` |
+| `network` | `PartyAddonClientPacket` / `PartyAddonServerPacket` custom payloads |
+| `screen` | `PartyScreen`, `PartyTab` inventory tab widget |
+| `util` | `NameHelper`, `GroupHelper` |
+
 ## Mixin configuration files
 
 Four separate Mixin config JSONs ship in the jar and are all declared in `fabric.mod.json`'s `"mixins"` array:
@@ -72,6 +86,7 @@ Four separate Mixin config JSONs ship in the jar and are all declared in `fabric
 - `jobsaddon.mixins.json` — package `net.jobsaddon.mixin`, plugin `net.jobsaddon.mixin.compat.JobsAddonMixinPlugin`
 - `rpgdifficulty.mixins.json` — package `net.rpgdifficulty.mixin`, plugin `net.rpgdifficulty.mixin.compat.RpgDifficultyMixinPlugin`
 - `tiered.mixins.json` — package `draylar.tiered.mixin`, plugin `draylar.tiered.mixin.compat.TieredMixinPlugin`
+- `partyaddon.mixins.json` — package `net.partyaddon.mixin`, plugin `net.partyaddon.mixin.PartyAddonMixinPlugin`
 
 All three plugins implement `IMixinConfigPlugin.shouldApplyMixin(...)` to conditionally skip mixins targeting classes from mods that may not be installed. For JobsAddon, four mixins are gated this way:
 
@@ -95,11 +110,18 @@ For Tiered, two mixins are gated:
 | `mixin.compat.SkillInfoScreenMixin` | `wandererz` — **always true post-merge**, see [Tiered Integration](Developer-Tiered-Integration) |
 | `mixin.compat.ModAnvilScreenMixin` | `easyanvils` |
 
-All other Jobs mixins (`PlayerManagerMixin`, `PlayerEntityMixin`, `ServerPlayerEntityMixin`, `FishingBobberEntityMixin`, the screen-handler mixins, `BlockMixin`, `TntBlockMixin`, `SweetBerryBushBlockMixin`, `ComposterBlockMixin`), all other RpgDifficulty mixins (the entity-attribute, zombie/creeper/guardian/wither/ender-dragon/projectile mixins, `ServerWorldMixin`, `ChunkRegionMixin`, `ScreenMixin`, `ZombieEntityRendererMixin`, `SpawnHelperMixin`), and all other Tiered mixins (item/anvil/tooltip rendering mixins) always apply.
+For PartyAddon, three mixins are gated:
+
+| Mixin | Only applied if loaded |
+|---|---|
+| `mixin.compat.LevelExperienceOrbEntityMixin`, `mixin.compat.LevelZServerPlayerEntityMixin` | `wandererz` — **always true post-merge**, see [PartyAddon Integration](Developer-PartyAddon-Integration) |
+| `mixin.compat.GuiMapMixin`, `mixin.compat.ControlsHandlerMixin` | `xaeroworldmap` |
+
+All other Jobs mixins (`PlayerManagerMixin`, `PlayerEntityMixin`, `ServerPlayerEntityMixin`, `FishingBobberEntityMixin`, the screen-handler mixins, `BlockMixin`, `TntBlockMixin`, `SweetBerryBushBlockMixin`, `ComposterBlockMixin`), all other RpgDifficulty mixins (the entity-attribute, zombie/creeper/guardian/wither/ender-dragon/projectile mixins, `ServerWorldMixin`, `ChunkRegionMixin`, `ScreenMixin`, `ZombieEntityRendererMixin`, `SpawnHelperMixin`), all other Tiered mixins (item/anvil/tooltip rendering mixins), and all other PartyAddon mixins (`ExperienceOrbEntityMixin`, `PlayerEntityMixin`, `PlayerManagerMixin`, `ServerPlayerEntityMixin`, `ServerWorldMixin`) always apply.
 
 ## Resource namespaces
 
-Resource/data pack namespaces are **independent of the Fabric mod id** — they key off the `assets/<namespace>` / `data/<namespace>` folder name, not the owning mod. So `assets/jobsaddon/*`, `data/jobsaddon/*`, and `assets/rpgdifficulty/*` continue to work unmodified inside the `wandererz`-id jar; nothing needed renaming here. Lang files merge globally by key across every `assets/*/lang/<locale>.json`. RpgDifficulty's `data/c/tags/entity_types/bosses.json` uses Fabric's shared common-tag convention (`c` namespace, not `rpgdifficulty`) with `"replace": false`, so it merges additively with any other mod/datapack contributing to the same tag.
+Resource/data pack namespaces are **independent of the Fabric mod id** — they key off the `assets/<namespace>` / `data/<namespace>` folder name, not the owning mod. So `assets/jobsaddon/*`, `data/jobsaddon/*`, `assets/rpgdifficulty/*`, and `assets/partyaddon/*` continue to work unmodified inside the `wandererz`-id jar; nothing needed renaming here. Lang files merge globally by key across every `assets/*/lang/<locale>.json`. RpgDifficulty's `data/c/tags/entity_types/bosses.json` uses Fabric's shared common-tag convention (`c` namespace, not `rpgdifficulty`) with `"replace": false`, so it merges additively with any other mod/datapack contributing to the same tag. PartyAddon ships no `data/` folder at all — it has no datapack-configurable content.
 
 The jar also bundles `resourcepacks/*_compat/` — eight small built-in resource packs (bakery, betterend, betternether, candlelight, earlystage, snuffles, supplementaries, vinery) that add job-restriction tag data for those mods' blocks/items when detected at runtime.
 
@@ -107,13 +129,13 @@ The jar also bundles `resourcepacks/*_compat/` — eight small built-in resource
 
 ```json
 "entrypoints": {
-  "main":   ["net.wandererz.WandererzMain", "net.jobsaddon.JobsAddonMain", "net.rpgdifficulty.RpgDifficultyMain", "draylar.tiered.Tiered"],
-  "client": ["net.wandererz.WandererzClient", "net.jobsaddon.JobsAddonClient", "net.rpgdifficulty.RpgDifficultyClient", "draylar.tiered.TieredClient"],
+  "main":   ["net.wandererz.WandererzMain", "net.jobsaddon.JobsAddonMain", "net.rpgdifficulty.RpgDifficultyMain", "draylar.tiered.Tiered", "net.partyaddon.PartyAddonMain"],
+  "client": ["net.wandererz.WandererzClient", "net.jobsaddon.JobsAddonClient", "net.rpgdifficulty.RpgDifficultyClient", "draylar.tiered.TieredClient", "net.partyaddon.PartyAddonClient"],
   "modmenu": ["net.wandererz.config.ModMenuIntegration"]
 }
 ```
 
-`main`/`client` are **additive arrays** — Fabric Loader calls `onInitialize()`/`onInitializeClient()` on every listed class, so JobsAddon's, RpgDifficulty's, and Tiered's entrypoints were all simply appended without touching their initializer logic. `modmenu` is **not** additive (Mod Menu keys its config-screen map by mod id, one slot per id), which is why only one combined class is registered there, now with four buttons — see [JobsAddon Integration](Developer-JobsAddon-Integration), [RpgDifficulty Integration](Developer-RpgDifficulty-Integration), and [Tiered Integration](Developer-Tiered-Integration) for the reasoning.
+`main`/`client` are **additive arrays** — Fabric Loader calls `onInitialize()`/`onInitializeClient()` on every listed class, so JobsAddon's, RpgDifficulty's, Tiered's, and PartyAddon's entrypoints were all simply appended without touching their initializer logic. `modmenu` is **not** additive (Mod Menu keys its config-screen map by mod id, one slot per id), which is why only one combined class is registered there, now with five buttons — see [JobsAddon Integration](Developer-JobsAddon-Integration), [RpgDifficulty Integration](Developer-RpgDifficulty-Integration), [Tiered Integration](Developer-Tiered-Integration), and [PartyAddon Integration](Developer-PartyAddon-Integration) for the reasoning.
 
 ## Bundled vs. required-separate dependencies
 

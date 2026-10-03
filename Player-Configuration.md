@@ -6,8 +6,9 @@ WandererZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integra
 - **Jobs** — opens the Jobs config (`JobsAddonConfig`, saved as `config/jobsaddon.json`)
 - **Rpg Difficulty** — opens the RPG Difficulty config (`RpgDifficultyConfig`, saved as `config/rpgdifficulty.json`)
 - **Tiered** — opens the Tiered config (`TieredConfig`, saved as `config/tiered.json`)
+- **Party** — opens the Party config (`PartyAddonConfig`, saved as `config/partyaddon.json`)
 
-This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all four config screens now live under the single `wandererz` id.
+This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all five config screens now live under the single `wandererz` id.
 
 ## Notable WandererZ options
 - XP gain rates per activity (mining, combat, farming, fishing, brewing, etc.)
@@ -59,3 +60,16 @@ See [RPG Difficulty](Player-RpgDifficulty) for how these options affect gameplay
 | Per-tier weight/chance options | varies | Control how common each of the six tiers (common/uncommon/rare/epic/legendary/unique) is when rolled |
 
 See [Tiered](Player-Tiered) for how these options affect gameplay.
+
+## Notable Party options
+| Option | Default | Meaning |
+|---|---|---|
+| `groupSize` | 7 | Maximum number of players allowed in one group |
+| `distributeVanillaXP` | true | Share vanilla XP picked up by a group member with nearby members |
+| `distributeLevelZXP` | true | Share WandererZ player XP picked up by a group member with nearby members |
+| `invitationTime` | 1200 | Ticks a group invitation stays valid before expiring |
+| `groupXpBonus` | 0.05 | Bonus XP multiplier per additional group member |
+| `fullGroupBonus` | 0.5 | Extra bonus multiplier when the group is at max size |
+| `showGroupHud` / `hudMaxWidth` / `hudOpacity` / `hudPosX` / `hudPosY` | true / 55 / 0.75 / 0 / 0 | Client-only group HUD appearance/position |
+
+See [Party](Player-PartyAddon) for how these options affect gameplay.

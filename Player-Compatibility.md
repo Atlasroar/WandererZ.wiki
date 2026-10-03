@@ -1,6 +1,6 @@
 # Compatibility
 
-WandererZ (with Jobs, RPG Difficulty, and Tiered integrated) interoperates with several other mods. Most of these are optional — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
+WandererZ (with Jobs, RPG Difficulty, Tiered, and Party integrated) interoperates with several other mods. Most of these are optional — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
 
 ## Required dependency
 
@@ -20,6 +20,8 @@ WandererZ (with Jobs, RPG Difficulty, and Tiered integrated) interoperates with 
 | [PlayerEx](https://modrinth.com/mod/playerex) | RPG Difficulty uses PlayerEx attribute levels instead of WandererZ levels for mob scaling, including boss/Ender Dragon-specific scaling |
 | [EasyAnvils](https://www.curseforge.com/minecraft/mc-mods/easy-anvils) | Tiered's reforge compat with EasyAnvils' custom anvil screen |
 | [TooltipFix](https://modrinth.com/mod/tooltipfix) | Tiered tooltip-rendering compat |
+| [Clumps](https://modrinth.com/mod/clumps) | Party's shared-XP system correctly handles clumped XP orbs instead of treating them as a single large orb |
+| [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | Party group members' positions can show up as markers on your map |
 
 These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
 
