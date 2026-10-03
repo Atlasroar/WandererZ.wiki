@@ -128,4 +128,14 @@ newJobsManager.setJobLevel("miner", jobsManager.getJobLevel("miner"));
 newJobsManager.setJobXP("miner", keepInventory ? jobsManager.getJobXP("miner") : 0);
 ```
 
+## RpgDifficulty reading LevelZ levels (`PlayerStatsManagerAccess`)
+
+`net.rpgdifficulty.mixin.compat.ChangeAttributeMixin` is the reverse direction of the bridge: a mixin in the *RpgDifficulty* package reading state from LevelZ's own `net.levelz.access.PlayerStatsManagerAccess`, scaling a mob's health/damage/protection factor by the average overall level of players within `playerRadius`:
+
+```java
+double level = ((PlayerStatsManagerAccess) playerEntity).getPlayerStatsManager().getOverallLevel();
+```
+
+This mixin is runtime-gated by `RpgDifficultyMixinPlugin` on `FabricLoader.isModLoaded("levelz")`, which is always `true` in the merged jar — see [RpgDifficulty Integration](Developer-RpgDifficulty-Integration) for why that's intended.
+
 See [Architecture](Developer-Architecture) for the full package/mixin map these APIs live in.

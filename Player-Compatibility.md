@@ -1,6 +1,6 @@
 # Compatibility
 
-LevelZ (with Jobs integrated) interoperates with several other mods. None of these are required — they just unlock extra behavior when present.
+LevelZ (with Jobs and RPG Difficulty integrated) interoperates with several other mods. None of these are required — they just unlock extra behavior when present. Note: RPG Difficulty's LevelZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
 
 ## Optional gameplay-integration mods
 | Mod | What it unlocks |
@@ -10,6 +10,8 @@ LevelZ (with Jobs integrated) interoperates with several other mods. None of the
 | [FallingTree](https://modrinth.com/mod/fallingtree) | Lumberjack-related block-wrapper compat mixin |
 | [Harvest Scythes](https://modrinth.com/mod/harvest-scythes) | Scythe item compat mixin for Farmer job XP |
 | [Numismatic Overhaul](https://modrinth.com/mod/numismatic-overhaul) | Job level-ups can grant in-game currency (`moneyMultiplicator` config) |
+| [NamePlate](https://modrinth.com/mod/nameplate) | RPG Difficulty reads a mob's displayed RPG level to scale bonus loot chance |
+| [PlayerEx](https://modrinth.com/mod/playerex) | RPG Difficulty uses PlayerEx attribute levels instead of LevelZ levels for mob scaling, including boss/Ender Dragon-specific scaling |
 
 These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
 

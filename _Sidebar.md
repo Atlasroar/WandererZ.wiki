@@ -5,6 +5,7 @@
 - [Getting Started](Player-Getting-Started)
 - [Levels & Skills](Player-Levels-And-Skills)
 - [Jobs](Player-Jobs)
+- [RPG Difficulty](Player-RpgDifficulty)
 - [Configuration](Player-Configuration)
 - [Compatibility](Player-Compatibility)
 - [FAQ](Player-FAQ)
@@ -14,4 +15,5 @@
 - [Architecture](Developer-Architecture)
 - [API Usage](Developer-API-Usage)
 - [JobsAddon Integration](Developer-JobsAddon-Integration)
+- [RpgDifficulty Integration](Developer-RpgDifficulty-Integration)
 - [Build & Release](Developer-Build-And-Release)

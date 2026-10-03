@@ -1,11 +1,12 @@
 # Configuration
 
-LevelZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with [Mod Menu](https://modrinth.com/mod/modmenu). Since v1.5.0 a single **LevelZ** entry in Mod Menu opens a small chooser screen with two buttons:
+LevelZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with [Mod Menu](https://modrinth.com/mod/modmenu). Since v1.6.0 a single **LevelZ** entry in Mod Menu opens a small chooser screen with three buttons:
 
 - **LevelZ** — opens the original LevelZ config (`LevelzConfig`, saved as `config/levelz.json`)
 - **Jobs** — opens the Jobs config (`JobsAddonConfig`, saved as `config/jobsaddon.json`)
+- **Rpg Difficulty** — opens the RPG Difficulty config (`RpgDifficultyConfig`, saved as `config/rpgdifficulty.json`)
 
-This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mod meant both config screens now live under the single `levelz` id.
+This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all three config screens now live under the single `levelz` id.
 
 ## Notable LevelZ options
 - XP gain rates per activity (mining, combat, farming, fishing, brewing, etc.)
@@ -30,3 +31,20 @@ This chooser exists because Mod Menu can only register one config screen per mod
 All config files live in your instance's `config/` folder and can also be hand-edited while the server/client is stopped.
 
 See [Jobs](Player-Jobs) for how these options affect gameplay.
+
+## Notable RPG Difficulty options
+| Option | Default | Meaning |
+|---|---|---|
+| `increasingDistance` / `distanceFactor` | 300 / 0.1 | Mob factor increases 10% per 300 blocks from spawn |
+| `increasingTime` / `timeFactor` | 60 / 0.05 | Mob factor increases 5% per 60 minutes survived |
+| `heightDistance` / `heightFactor` | 30 / 0.1 | Mob factor increases 10% per 30 blocks above/below sea level |
+| `maxFactorHealth` / `maxFactorDamage` / `maxFactorProtection` | 3.0 / 3.0 / 1.5 | Maximum multipliers for each attribute |
+| `allowRandomValues` / `randomChance` / `randomFactor` | false / 10% / 10% | Optional random swing on the final factor |
+| `extraXp` / `maxXPFactor` | true / 2.0 | Grant bonus vanilla XP scaled by the health multiplier, capped at 2x |
+| `dropMoreLoot` / `moreLootChance` / `maxLootChance` | false / 0.02 / 0.7 | Extra loot table rolls, chance scales with mob level/multiplier |
+| `levelFactor` / `playerRadius` | 0.0 / 100 | Only applies when LevelZ/PlayerEx is loaded — scales mobs by nearby players' level instead of/alongside distance-time-height |
+| `allowSpecialZombie` / `bigZombieChance` / `speedZombieChance` | true / 10% / 10% | Chance to spawn oversized or speed-variant zombies |
+| `dynamicBossModification` / `dynamicBossModificator` / `bossMaxFactor` | true / 0.3 / 3.0 | Each nearby player further scales boss (incl. Wither/Ender Dragon) attributes |
+| `excludedEntity` | `the_bumblezone:cosmic_crystal_entity` | Entities excluded from all scaling |
+
+See [RPG Difficulty](Player-RpgDifficulty) for how these options affect gameplay.
