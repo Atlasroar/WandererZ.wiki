@@ -71,6 +71,31 @@ Both mods also:
 - Non-English SpoiledZ lang files — copied as-is; there was no WandererZ/LevelZ brand string to rebrand
   since SpoiledZ never referenced LevelZ in the first place.
 
+## Serene Seasons compat (added in a follow-up PR, not yet merged)
+
+A later PR added [Serene Seasons](https://github.com/Glitchfiend/SereneSeasons/tree/1.20.1) as an
+*alternative* season provider for Food Spoilage, alongside Fabric Seasons. Unlike the rest of this merge,
+that PR is intentionally kept **open for review rather than merged**, since it changes a previously hard
+dependency into an either/or choice and introduces a new reflection-based compat pattern worth scrutinizing
+before it ships. Key points:
+
+- A `net.spoiledz.compat.season.SeasonProvider` interface abstracts "what season is it / how long is a
+  season" away from any specific mod. `SeasonProviderInit` picks `FabricSeasonsProvider` or
+  `SereneSeasonsProvider` at startup based on `FabricLoader.isModLoaded(...)` (Fabric Seasons preferred if
+  both are present), or disables spoilage timing (logging a warning) if neither is installed.
+- `SereneSeasonsProvider` calls Serene Seasons' `SeasonHelper`/`ISeasonState` API entirely via **reflection**
+  rather than a compile-time dependency: Serene Seasons' Fabric artifact is compiled against Mojang's
+  official mappings (not Yarn intermediary), so its public API types (e.g. `Level`) don't resolve in this
+  Yarn-mapped project at compile time. Reflection sidesteps that since it resolves against actual runtime
+  classes, which are identical regardless of which mapping set named them at compile time.
+  `FabricSeasonsProvider` still calls Fabric Seasons directly, since that mod is a normal Yarn-mapped Fabric
+  artifact.
+- `fabric.mod.json`'s `"seasons": "*"` moved from `depends` to `suggests`, with `sereneseasons` and its
+  required `glitchcore` library added alongside it — none of the three are hard requirements anymore.
+- Serene Seasons' GlitchCore dependency (Glitchfiend's cross-loader abstraction library) is published on
+  Modrinth as `maven.modrinth:glitchcore`, so it's declared the same way as Serene Seasons itself
+  (`modRuntimeOnly`, not `modCompileOnly`, for the same mapping-mismatch reason above).
+
 ## Risk register (resolved)
 
 | Risk | Resolution |

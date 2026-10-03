@@ -7,7 +7,15 @@ WandererZ (with Jobs, RPG Difficulty, Tiered, Party, and Food Spoilage integrate
 | Mod | What it's used for |
 |---|---|
 | [AutoTag](https://www.curseforge.com/minecraft/mc-mods/autotag) | Provides the item tags (`c:pickaxes`, `c:armor`, etc.) that Tiered's tier modifiers key off of — required, install separately |
-| [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) | Drives the season/calendar clock that Food Spoilage's spoilage timing is based on — required, install separately |
+| [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) | Drives the season/calendar clock that Food Spoilage's spoilage timing is based on — one of Fabric Seasons/Serene Seasons is required, install separately |
+
+## Open PR: alternative season provider
+
+[Serene Seasons](https://modrinth.com/mod/serene-seasons) (plus its required
+[GlitchCore](https://modrinth.com/mod/glitchcore) library) is supported as an alternative to Fabric Seasons
+for Food Spoilage in an open pull request, **not yet merged into a release**. Once merged, either season mod
+will work (Fabric Seasons is preferred if both are installed), and Food Spoilage's timing is disabled rather
+than broken if neither is present.
 
 ## Optional gameplay-integration mods
 | Mod | What it unlocks |

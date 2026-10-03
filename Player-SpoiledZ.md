@@ -1,7 +1,11 @@
 # Food Spoilage
 
 Food Spoilage (formerly the standalone *SpoiledZ* mod) makes food items spoil over time, tracked against
-the current in-game season from [Fabric Seasons](https://modrinth.com/mod/fabric-seasons).
+the current in-game season from [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) or
+[Serene Seasons](https://modrinth.com/mod/serene-seasons) (either one works — see
+[Requirements](#requirements)).
+
+**Note:** Serene Seasons support is part of an open pull request and not yet merged into a release.
 
 ## How spoilage works
 
@@ -26,8 +30,11 @@ items from spoilage. Both can be extended or overridden with a datapack — see
 
 ## Requirements
 
-Food Spoilage requires [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) to be installed
-separately — it's what drives the season/calendar clock spoilage timing is based on.
+Food Spoilage requires either [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) or
+[Serene Seasons](https://modrinth.com/mod/serene-seasons) (plus Serene Seasons' required
+[GlitchCore](https://modrinth.com/mod/glitchcore) library) to be installed separately — one of them drives
+the season/calendar clock spoilage timing is based on. Fabric Seasons is preferred if both are installed. If
+neither is installed, spoilage timing is simply disabled rather than crashing.
 [Capsaicin](https://github.com/Siphalor/capsaicin) (the food-event library Food Spoilage's hooks are built
 on) is bundled directly in the jar, so no separate download is needed for it.
 [Farmer's Delight](https://modrinth.com/mod/farmers-delight-fabric), Expanded Delight, and Vinery are
