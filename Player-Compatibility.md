@@ -36,6 +36,25 @@ than broken if neither is present.
 
 These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
 
+## Food Spoilage datapack compatibility (no install required)
+
+WandererZ ships optional datapack tag entries (not hard dependencies — safe if the mod isn't installed) so
+food from the following mods spoils correctly out of the box:
+
+| Mod | Compatibility |
+|---|---|
+| [Farmer's Delight Refabricated](https://github.com/MehVahdJukaar/FarmersDelightRefabricated) | Raw/cooked dishes spoil; Smoked Ham is exempt |
+| [HerbalBrews](https://github.com/Let-s-Do-Collection/HerbalBrews) | Fresh herbs/brewed tea & coffee spoil; dried teas are exempt |
+| [Vinery](https://github.com/Let-s-Do-Collection/Vinery) | Fresh grapes/cherries/juices spoil; fermented wines, ciders, and mead are exempt |
+| [Meadow](https://github.com/Let-s-Do-Collection/Meadow) | Fresh cheeses, milk, and buffalo meat spoil |
+| [FarmAndCharm](https://github.com/Let-s-Do-Collection/FarmAndCharm) | Fresh produce/dishes spoil; flour, yeast, barley, and oat are exempt |
+| [Bakery](https://github.com/Let-s-Do-Collection/Bakery) | Fresh baked goods spoil; jams are exempt |
+| [Candlelight](https://github.com/Let-s-Do-Collection/Candlelight) | Fine-dining dishes spoil |
+| [Brewery](https://github.com/Let-s-Do-Collection/Brewery) | Snacks/dishes and raw hops spoil; beers, whiskeys, and dark brew are exempt |
+
+See [Developer: Datapack Creation](Developer-Datapack-Creation#5-food-spoilage-datapacks) for the tag
+format and how to customize this list yourself.
+
 ## Bundled dependency
 
 | Mod | What it's used for |

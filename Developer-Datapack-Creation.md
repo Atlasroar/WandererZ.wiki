@@ -751,6 +751,15 @@ merge with (rather than replace) the built-in defaults unless you set `"replace"
 - `spoiledz:non_spoiling_items` — items explicitly excluded from spoilage, even if a mod/datapack elsewhere
   tags them as spoiling.
 
+**Important:** an item spoils if it's `spoiledz:spoiling_items` **or** already has a vanilla food component
+(`ItemStack#isFood()` — i.e. it's edible/has hunger+saturation values), unless it's also in
+`spoiledz:non_spoiling_items`. This means most edible items from other mods (cooked dishes, raw meat, fresh
+produce with a food component, etc.) already spoil automatically with **zero datapack changes needed** —
+`spoiledz:spoiling_items` only needs entries for perishable items that *aren't* technically "food" (raw
+ingredients like flour, milk, or crafting components without a food component). Use
+`spoiledz:non_spoiling_items` to opt a food item *out* of spoiling (e.g. alcohol, jam, cured/dried goods —
+anything shelf-stable that would otherwise auto-spoil just by being edible).
+
 Example — adding a custom food item to the spoiling list:
 
 ```json
@@ -762,6 +771,30 @@ Example — adding a custom food item to the spoiling list:
 }
 ```
 
-Non-tag spoilage behavior (season count to fully spoil, whether crafting resets spoilage, chance/duration
-of the negative effect from eating spoiled food) is controlled entirely through the config screen — see
-[Configuration](Player-Configuration) and [Player: Food Spoilage](Player-SpoiledZ).
+Non-tag spoilage behavior (season count to fully spoil, whether crafting resets spoilage) is controlled
+entirely through the config screen — see [Configuration](Player-Configuration) and
+[Player: Food Spoilage](Player-SpoiledZ). As of v2.5.0, the negative effects from eating spoiled food are
+fixed/static (no RNG) and only trigger once an item is 25% freshness or less remaining — not datapack- or
+config-driven, since they're intentionally no longer configurable chance values.
+
+### Bundled optional compat (v2.5.1+)
+
+WandererZ ships `spoiledz:spoiling_items`/`spoiledz:non_spoiling_items` tag entries (as *optional* tag
+entries — `{"id": "modid:item", "required": false}` — so nothing breaks if the mod isn't installed) for
+several popular farming/cooking mods, so their food spoils correctly out of the box with no extra setup:
+
+| Mod | Perishable items added | Exempted (won't spoil) |
+|---|---|---|
+| [Farmer's Delight Refabricated](https://github.com/MehVahdJukaar/FarmersDelightRefabricated) | raw/cooked dishes & ingredients | Smoked Ham |
+| [HerbalBrews](https://github.com/Let-s-Do-Collection/HerbalBrews) | fresh herbs, brewed teas/coffee | dried teas |
+| [Vinery](https://github.com/Let-s-Do-Collection/Vinery) | fresh grapes, cherries, juices | all wines/ciders/mead |
+| [Meadow](https://github.com/Let-s-Do-Collection/Meadow) | fresh cheeses, milk, buffalo meat | — (no shelf-stable items in this mod) |
+| [FarmAndCharm](https://github.com/Let-s-Do-Collection/FarmAndCharm) | fresh produce & dishes | flour, yeast, barley, oat |
+| [Bakery](https://github.com/Let-s-Do-Collection/Bakery) | fresh baked goods | jams |
+| [Candlelight](https://github.com/Let-s-Do-Collection/Candlelight) | fine-dining dishes | — (no shelf-stable items in this mod) |
+| [Brewery](https://github.com/Let-s-Do-Collection/Brewery) | snacks/dishes, raw hops | beers, whiskeys, dark brew |
+
+This is pure data (no Java compat code, no new Gradle dependency) — if you want to tweak it for your own
+pack, add/override entries in your own `data/spoiledz/tags/items/*.json` the same way as any other datapack
+tag.
+
