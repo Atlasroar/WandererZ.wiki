@@ -1,12 +1,13 @@
 # Compatibility
 
-WandererZ (with Jobs, RPG Difficulty, Tiered, and Party integrated) interoperates with several other mods. Most of these are optional — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
+WandererZ (with Jobs, RPG Difficulty, Tiered, Party, and Food Spoilage integrated) interoperates with several other mods. Most of these are optional — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
 
-## Required dependency
+## Required dependencies
 
 | Mod | What it's used for |
 |---|---|
 | [AutoTag](https://www.curseforge.com/minecraft/mc-mods/autotag) | Provides the item tags (`c:pickaxes`, `c:armor`, etc.) that Tiered's tier modifiers key off of — required, install separately |
+| [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) | Drives the season/calendar clock that Food Spoilage's spoilage timing is based on — required, install separately |
 
 ## Optional gameplay-integration mods
 | Mod | What it unlocks |
@@ -22,8 +23,16 @@ WandererZ (with Jobs, RPG Difficulty, Tiered, and Party integrated) interoperate
 | [TooltipFix](https://modrinth.com/mod/tooltipfix) | Tiered tooltip-rendering compat |
 | [Clumps](https://modrinth.com/mod/clumps) | Party's shared-XP system correctly handles clumped XP orbs instead of treating them as a single large orb |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | Party group members' positions can show up as markers on your map |
+| [Expanded Delight](https://modrinth.com/mod/expanded-delight) | Food Spoilage compat mixins for Expanded Delight's food/block entities |
+| [Vinery](https://modrinth.com/mod/lets-do-vinery) | Food Spoilage compat mixins for Vinery's cutting board, juicer, and apple press block entities |
 
 These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
+
+## Bundled dependency
+
+| Mod | What it's used for |
+|---|---|
+| [Capsaicin](https://github.com/Siphalor/capsaicin) | Food-eaten/food-properties-modification event hooks Food Spoilage is built on — bundled directly in the jar, no separate install needed |
 
 ## Built-in resource pack compatibility
 

@@ -7,8 +7,9 @@ WandererZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integra
 - **Rpg Difficulty** — opens the RPG Difficulty config (`RpgDifficultyConfig`, saved as `config/rpgdifficulty.json`)
 - **Tiered** — opens the Tiered config (`TieredConfig`, saved as `config/tiered.json`)
 - **Party** — opens the Party config (`PartyAddonConfig`, saved as `config/partyaddon.json`)
+- **Food Spoilage** — opens the Food Spoilage config (`SpoiledZConfig`, saved as `config/spoiledz.json`)
 
-This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all five config screens now live under the single `wandererz` id.
+This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all six config screens now live under the single `wandererz` id.
 
 ## Notable WandererZ options
 - XP gain rates per activity (mining, combat, farming, fishing, brewing, etc.)
@@ -73,3 +74,13 @@ See [Tiered](Player-Tiered) for how these options affect gameplay.
 | `showGroupHud` / `hudMaxWidth` / `hudOpacity` / `hudPosX` / `hudPosY` | true / 55 / 0.75 / 0 / 0 | Client-only group HUD appearance/position |
 
 See [Party](Player-PartyAddon) for how these options affect gameplay.
+
+## Notable Food Spoilage options
+| Option | Default | Meaning |
+|---|---|---|
+| `seasonSpoilage` | 4 | Number of seasons that pass before a tracked food item is 100% spoiled |
+| `freshCrafting` | false | Reset an item's spoilage timer back to zero when crafted with fresh ingredients |
+| `effectChance` | 35 | Percent chance of a negative status effect when eating spoiled food |
+| `effectDuration` | 400 | Duration (in ticks) of that negative status effect |
+
+See [Food Spoilage](Player-SpoiledZ) for how these options affect gameplay.

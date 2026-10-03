@@ -1,9 +1,10 @@
 # Datapack Creation
 
-WandererZ is made up of four formerly-separate mods (core WandererZ, Jobs, RPG Difficulty, Tiered), and each
-one exposes its own datapack folder for overriding default settings. Player-attribute-affecting settings are
-changed via the config files instead (see [Configuration](Player-Configuration)); everything else listed
-below can be overridden per-world with a datapack.
+WandererZ is made up of five formerly-separate mods (core WandererZ, Jobs, RPG Difficulty, Tiered,
+Food Spoilage), and each one exposes its own datapack folder for overriding default settings.
+Player-attribute-affecting settings are changed via the config files instead (see
+[Configuration](Player-Configuration)); everything else listed below can be overridden per-world with a
+datapack. Party has no datapack-configurable content.
 
 If you don't know how to create a datapack, check out the
 [Minecraft Wiki Data Pack article](https://minecraft.wiki/w/Data_Pack) and try making your first one for
@@ -734,3 +735,33 @@ all, including reforging.
 `/tiered tier <players> common|uncommon|rare|epic|legendary|unique` — forces the target players' held item
 to roll the given tier.\
 `/tiered untier <players>` — removes the tier from the target players' held item.
+
+---
+
+## 5. Food Spoilage datapacks
+
+Folder path: `data\spoiledz\tags\items\FOLDER.json`
+
+Food Spoilage controls which items spoil purely through two item tags — no per-item JSON files or special
+folder structure, just standard Fabric/vanilla item tags. Caution! Datapack tag files with the same path
+merge with (rather than replace) the built-in defaults unless you set `"replace": true`.
+
+- `spoiledz:spoiling_items` — items that spoil over time (wheat, egg, milk bucket, honey bottle, cake, and
+  more by default).
+- `spoiledz:non_spoiling_items` — items explicitly excluded from spoilage, even if a mod/datapack elsewhere
+  tags them as spoiling.
+
+Example — adding a custom food item to the spoiling list:
+
+```json
+{
+    "replace": false,
+    "values": [
+        "modid:custom_stew"
+    ]
+}
+```
+
+Non-tag spoilage behavior (season count to fully spoil, whether crafting resets spoilage, chance/duration
+of the negative effect from eating spoiled food) is controlled entirely through the config screen — see
+[Configuration](Player-Configuration) and [Player: Food Spoilage](Player-SpoiledZ).
