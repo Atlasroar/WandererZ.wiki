@@ -1,0 +1,36 @@
+# Compatibility
+
+LevelZ (with Jobs integrated) interoperates with several other mods. None of these are required — they just unlock extra behavior when present.
+
+## Optional gameplay-integration mods
+| Mod | What it unlocks |
+|---|---|
+| [TreeChop](https://modrinth.com/mod/treechop) | Lumberjack job XP is granted per tree felled via TreeChop's bulk-chop, scaled by number of chops |
+| [Farmer's Delight](https://modrinth.com/mod/farmers-delight-fabric) | Farmer/cooking related compat mixins (e.g. cooking pot results) |
+| [FallingTree](https://modrinth.com/mod/fallingtree) | Lumberjack-related block-wrapper compat mixin |
+| [Harvest Scythes](https://modrinth.com/mod/harvest-scythes) | Scythe item compat mixin for Farmer job XP |
+| [Numismatic Overhaul](https://modrinth.com/mod/numismatic-overhaul) | Job level-ups can grant in-game currency (`moneyMultiplicator` config) |
+
+These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
+
+## Built-in resource pack compatibility
+
+LevelZ auto-registers built-in resource packs (visual/tag compatibility layers) when the following mods are detected, so their blocks/items work correctly with job restrictions out of the box:
+
+- Bakery
+- BetterEnd
+- BetterNether
+- Candlelight
+- EarlyStage
+- Snuffles
+- Supplementaries
+- Vinery
+
+These packs are enabled by default and require no manual setup.
+
+## UI/API integrations
+
+- **Mod Menu** — single combined config entry (see [Configuration](Player-Configuration))
+- **REI** / **EMI** — recipe viewer plugins for LevelZ's custom items
+- **Jade** (WAILA) — shows level-related info when looking at relevant blocks
+- **libz** — shared tab-registry library used to add the LevelZ and Jobs inventory tabs
