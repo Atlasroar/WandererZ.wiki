@@ -2,11 +2,50 @@
 
 This page documents *why* and *how* [Globox1997/SpoiledZ](https://github.com/Globox1997/SpoiledZ/tree/1.20) was merged directly into WandererZ in v2.3.0, following the same playbook as the [JobsAddon](Developer-JobsAddon-Integration), [RpgDifficulty](Developer-RpgDifficulty-Integration), [Tiered](Developer-Tiered-Integration), and [PartyAddon](Developer-PartyAddon-Integration) merges.
 
+**Current state (v2.7.0):** The methodology below describes v2.3.0, not today's dependency rules.
+Serene Seasons support shipped in **v2.4.0**; either season provider is optional at startup, with
+spoilage timing disabled when neither is available. v2.5.0 replaced chance-based eating effects and
+added rotten-flesh conversion. Config now lives at `config/WandererZ/spoiledz.json5`.
+v2.7.0 adds Nutrition alongside spoilage, sharing the bundled Capsaicin library.
+
+## Datapack templates
+
+Start with the [pack scaffold](Developer-Datapack-Creation#pack-scaffold-and-installation).
+File: `data\spoiledz\tags\items\spoiling_items.json`
+
+```json
+{
+  "replace": false,
+  "values": [
+    {"id": "modid:perishable_ingredient", "required": false}
+  ]
+}
+```
+
+Replace the placeholder ID with a real non-food ingredient. Edible items already spoil automatically
+unless exempt; the optional-entry form is safe when the supplying mod is absent.
+
+File: `data\spoiledz\tags\items\non_spoiling_items.json`
+
+```json
+{
+  "replace": false,
+  "values": [
+    "minecraft:bread",
+    {"id": "modid:preserved_food", "required": false}
+  ]
+}
+```
+
+This makes bread and the optional preserved food shelf-stable. The exemption tag takes precedence.
+`replace: false` preserves built-in/other-pack tag entries. Season timing and eating effects are not
+configured by these tags; see [all spoilage template notes](Developer-Datapack-Creation#5-food-spoilage-datapacks).
+Nutrient values are a separate [Nutrition format](Developer-Datapack-Creation#6-nutrition-datapacks).
+
 ## Why this merge was different
 
-Every previous merge (JobsAddon, RpgDifficulty, Tiered, PartyAddon) was a *LevelZ-specific* addon with at
-least one compat point importing `net.levelz.*` classes that needed repointing to `net.wandererz.*`.
-SpoiledZ is different: it's a **general-purpose food-spoilage mod** by the same author with **zero
+Unlike the LevelZ-specific coupling in Tiered and PartyAddon, SpoiledZ is a
+**general-purpose food-spoilage mod** by the same author with **zero
 LevelZ/WandererZ references anywhere in its source tree** (confirmed via a full-repo grep for
 `levelz`/`LevelZ` — zero matches). This made the merge mechanically simpler (no compat-point rewriting
 needed at all) but introduced new dependency-management considerations instead.
@@ -71,13 +110,11 @@ Both mods also:
 - Non-English SpoiledZ lang files — copied as-is; there was no WandererZ/LevelZ brand string to rebrand
   since SpoiledZ never referenced LevelZ in the first place.
 
-## Serene Seasons compat (added in a follow-up PR, not yet merged)
+## Serene Seasons compatibility (shipped in v2.4.0)
 
 A later PR added [Serene Seasons](https://github.com/Glitchfiend/SereneSeasons/tree/1.20.1) as an
-*alternative* season provider for Food Spoilage, alongside Fabric Seasons. Unlike the rest of this merge,
-that PR is intentionally kept **open for review rather than merged**, since it changes a previously hard
-dependency into an either/or choice and introduces a new reflection-based compat pattern worth scrutinizing
-before it ships. Key points:
+*alternative* season provider for Food Spoilage, alongside Fabric Seasons. This is merged and released,
+not an outstanding PR. It replaced the original hard dependency with provider selection. Key points:
 
 - A `net.spoiledz.compat.season.SeasonProvider` interface abstracts "what season is it / how long is a
   season" away from any specific mod. `SeasonProviderInit` picks `FabricSeasonsProvider` or
@@ -103,6 +140,6 @@ before it ships. Key points:
 | Mod Menu only showing one config per button slot | Added a sixth button to the existing combined chooser `Screen` |
 | `assets/minecraft/*` overrides silently clobbering another mod's vanilla resource customization | Verified zero pre-existing content at that path across all prior merges before copying |
 | Capsaicin's Maven group (`de.siphalor`) not resolving | Added the `maven.siphalor.de` repository to `build.gradle` |
-| Fabric Seasons being a hard, unconditional dependency (not `isModLoaded`-gated) | Declared as a required dependency in `fabric.mod.json`'s `depends`, documented in the README's installation section |
+| Original hard Fabric Seasons dependency | Initially declared in `depends`; since v2.4.0 provider selection supports Fabric/Serene Seasons and disables timing if neither is installed |
 | Stray template leftover (`"another-mod"` suggests entry) propagating into the merged manifest | Dropped during the merge rather than carried forward |
 | Hidden package/mixin-target/resource collisions | Verified none exist via full file-tree review before copying — `net.spoiledz` is fully disjoint from all other merged packages |

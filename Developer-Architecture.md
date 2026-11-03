@@ -1,6 +1,9 @@
 # Architecture & Internal Jar Breakdown
 
-WandererZ v2.3.0+ ships as a single jar (`wandererz-<version>+<mc>.jar`) under Fabric mod id **`wandererz`**, but internally it is composed of six previously-separate codebases that still live in their own Java packages and resource namespaces. This page documents how the jar is actually laid out.
+WandererZ **v2.7.0** ships as a single jar (`wandererz-2.7.0.jar`) under Fabric mod id **`wandererz`**,
+with seven codebases retaining their Java packages and resource namespaces.
+For editable data rather than implementation details, use the
+[datapack template index](Developer-Datapack-Creation#template-index).
 
 ## Top-level package split
 
@@ -11,9 +14,14 @@ net.rpgdifficulty.* – the former RpgDifficulty mod (mob difficulty scaling), m
 draylar.tiered.*    – the former Tiered mod (item rarity tiers + anvil reforging), merged in v2.1.0
 net.partyaddon.*    – the former PartyAddon mod (player parties/groups, shared XP), merged in v2.2.0
 net.spoiledz.*      – the former SpoiledZ mod (seasons-based food spoilage), merged in v2.3.0
+net.nutritionz.*    – the former NutritionZ mod (food nutrients and threshold effects), merged in v2.7.0
 ```
 
-These are **fully disjoint namespaces** — including several intentionally-duplicated class *names* (`ConfigInit`, `EventInit`, `RenderInit`, `TagInit`, `CriteriaInit`, `CommandInit`, `JsonReaderInit`, `MobEntityMixin`, `LivingEntityMixin`, `ServerWorldMixin` exist once under each relevant package). This is legal in Java and was a deliberate choice during every merge: each mod's own classes stay self-contained rather than being combined into one, which kept the merges mechanical/low-risk (see [JobsAddon Integration](Developer-JobsAddon-Integration), [RpgDifficulty Integration](Developer-RpgDifficulty-Integration), [Tiered Integration](Developer-Tiered-Integration), [PartyAddon Integration](Developer-PartyAddon-Integration), and [SpoiledZ Integration](Developer-SpoiledZ-Integration)). Note Tiered kept its upstream `draylar` package root (matching its own `maven_group`) rather than moving under `net` — the only merged addon not rooted there. Note also SpoiledZ is the only merged addon with **zero LevelZ/WandererZ coupling** — it's a general-purpose mod by the same author, not a LevelZ-specific addon.
+The package roots are disjoint, even where class names repeat (`ConfigInit`, `EventInit`,
+`PlayerEntityMixin`, and others). Keeping upstream roots makes integrations easier to audit.
+Tiered alone retains a `draylar` rather than `net` root. SpoiledZ and NutritionZ are general-purpose
+food systems; the Nutrition merge adds explicit shared food-event handling rather than duplicating it.
+See the individual [integration histories](Developer-Guide) for decisions and current templates.
 
 ### `net.wandererz` subpackages
 | Package | Responsibility |
@@ -22,7 +30,7 @@ These are **fully disjoint namespaces** — including several intentionally-dupl
 | `compat` | REI/EMI recipe plugin integration |
 | `config` | `WandererzConfig` (Cloth Config `@Config`) + the combined `ModMenuIntegration` |
 | `criteria` | Custom advancement criteria/predicates for skill-based advancements |
-| `data` | `LevelLoader`/`LevelLists` — data-driven XP tables |
+| `data` | `LevelLoader`/`LevelLists` — data-driven interaction/item/crafting restrictions |
 | `entity` / `entity.render` | `LevelExperienceOrbEntity` and its renderer |
 | `init` | Registration classes (commands, compat hooks, config, criteria, entities, events, items, JSON readers, keybinds, rendering, tags) |
 | `item` | Custom items (`RareCandyItem`, `StrangePotionItem`) |
@@ -83,15 +91,26 @@ These are **fully disjoint namespaces** — including several intentionally-dupl
 | Package | Responsibility |
 |---|---|
 | `access` | `ServerWorldAccess` (season-tracking state hook) |
-| `compat` | `AppleSkinPlugin` (fully commented-out dead code, not wired to any entrypoint, kept for upstream fidelity) |
+| `compat` | Optional compatibility; `compat.season` selects Fabric/Serene Seasons or disables timing |
 | `config` | `SpoiledZConfig` (Cloth Config `@Config`) |
 | `init` | Registration classes (config, food-eaten/food-properties event hooks via Capsaicin, model providers, tags) |
 | `mixin.*` | ~20 mixins across the root package, `access`, `client`, and `compat` — see below |
 | `util` | `SpoiledUtil` — core spoilage-time calculation and item-stack spoilage state helpers |
 
+### `net.nutritionz` subpackages
+| Package | Responsibility |
+|---|---|
+| `access` | `HungerManagerAccess` for five nutrient levels |
+| `compat` | Isolated optional Dehydration event listener, avoiding hard classloading dependency |
+| `config` / `init` | Config, loader, food-event, and built-in compatibility-pack registration |
+| `data` | `NutritionLoader` and `NutritionEffects`; item tuples and high/low attribute/status-effect definitions |
+| `mixin` / `mixin.client` | Hunger persistence/depletion/effects, inventory button, Shift-hover food tooltips |
+| `network` | `NutritionServerPacket` and `NutritionClientPacket`; server-authoritative snapshots and separate client caches |
+| `screen` | `NutritionScreen`; its inventory entry icon is injected by `InventoryScreenMixin` |
+
 ## Mixin configuration files
 
-Four separate Mixin config JSONs ship in the jar and are all declared in `fabric.mod.json`'s `"mixins"` array:
+Seven Mixin config JSONs are declared in `fabric.mod.json`'s `"mixins"` array:
 
 - `wandererz.mixins.json` — package `net.wandererz.mixin`, plugin `net.wandererz.mixin.WandererzMixinPlugin`
 - `jobsaddon.mixins.json` — package `net.jobsaddon.mixin`, plugin `net.jobsaddon.mixin.compat.JobsAddonMixinPlugin`
@@ -99,8 +118,11 @@ Four separate Mixin config JSONs ship in the jar and are all declared in `fabric
 - `tiered.mixins.json` — package `draylar.tiered.mixin`, plugin `draylar.tiered.mixin.compat.TieredMixinPlugin`
 - `partyaddon.mixins.json` — package `net.partyaddon.mixin`, plugin `net.partyaddon.mixin.PartyAddonMixinPlugin`
 - `spoiledz.mixins.json` — package `net.spoiledz.mixin`, plugin `net.spoiledz.mixin.SpoiledzMixinPlugin`
+- `nutritionz.mixins.json` — package `net.nutritionz.mixin`; no plugin, runtime enable guards in hooks
 
-All three plugins implement `IMixinConfigPlugin.shouldApplyMixin(...)` to conditionally skip mixins targeting classes from mods that may not be installed. For JobsAddon, four mixins are gated this way:
+Mixin plugins implement `IMixinConfigPlugin.shouldApplyMixin(...)` to skip optional-mod targets.
+JobsAddon has the following checks; `CookingPotResultSlotMixin` is present in source but is not
+registered in the mixin JSON:
 
 | Mixin | Only applied if loaded |
 |---|---|
@@ -122,7 +144,7 @@ For Tiered, two mixins are gated:
 | `mixin.compat.SkillInfoScreenMixin` | `wandererz` — **always true post-merge**, see [Tiered Integration](Developer-Tiered-Integration) |
 | `mixin.compat.ModAnvilScreenMixin` | `easyanvils` |
 
-For PartyAddon, three mixins are gated:
+For PartyAddon, the compatibility checks are:
 
 | Mixin | Only applied if loaded |
 |---|---|
@@ -133,11 +155,13 @@ For SpoiledZ, several mixins are gated:
 
 | Mixin | Only applied if loaded |
 |---|---|
-| `mixin.compat.CookingPotBlockEntityMixin`, `mixin.compat.CookingPotEntityMixin`, `mixin.compat.CuttingBoardBlockEntityMixin` (farmersdelight variants) | `farmersdelight` |
-| `mixin.compat.ApplePressBlockEntityMixin`, `mixin.compat.JuicerBlockEntityMixin` | `vinery` |
-| `mixin.compat.SkilletBlockEntityMixin`, `mixin.compat.SkilletItemMixin`, `mixin.compat.StoveBlockEntityMixin`, `mixin.compat.WoodFiredOvenBlockEntityMixin` | `expandeddelight` |
+| `mixin.compat.SkilletItemMixin`, `SkilletBlockEntityMixin`, `CuttingBoardBlockEntityMixin`, `StoveBlockEntityMixin`, `CookingPotBlockEntityMixin` | `farmersdelight` |
+| `mixin.compat.JuicerBlockEntityMixin` | `expandeddelight` |
+| `mixin.compat.CookingPotEntityMixin`, `ApplePressBlockEntityMixin`, `WoodFiredOvenBlockEntityMixin` | `vinery` |
 
-All other Jobs mixins (`PlayerManagerMixin`, `PlayerEntityMixin`, `ServerPlayerEntityMixin`, `FishingBobberEntityMixin`, the screen-handler mixins, `BlockMixin`, `TntBlockMixin`, `SweetBerryBushBlockMixin`, `ComposterBlockMixin`), all other RpgDifficulty mixins (the entity-attribute, zombie/creeper/guardian/wither/ender-dragon/projectile mixins, `ServerWorldMixin`, `ChunkRegionMixin`, `ScreenMixin`, `ZombieEntityRendererMixin`, `SpawnHelperMixin`), all other Tiered mixins (item/anvil/tooltip rendering mixins), all other PartyAddon mixins (`ExperienceOrbEntityMixin`, `PlayerEntityMixin`, `PlayerManagerMixin`, `ServerPlayerEntityMixin`, `ServerWorldMixin`), and all other SpoiledZ mixins (the block/item/inventory/furnace/campfire/cake/fishing-bobber/loot-table/item-scatterer mixins, `ServerWorldMixin`, the client-side `ItemRendererMixin`/`ItemStackMixin`) always apply.
+The remaining mixins do not need those optional-mod checks. Registration toggles do not unload a
+package or remove its interfaces from vanilla objects: feature hooks and initialization provide the
+runtime behavior guards.
 
 ## Resource namespaces
 
@@ -145,25 +169,51 @@ Resource/data pack namespaces are **independent of the Fabric mod id** — they 
 
 The jar also bundles `resourcepacks/*_compat/` — eight small built-in resource packs (bakery, betterend, betternether, candlelight, earlystage, snuffles, supplementaries, vinery) that add job-restriction tag data for those mods' blocks/items when detected at runtime.
 
+Nutrition additionally retains `assets/nutritionz`, `data/nutritionz/nutrition`, and
+`data/nutritionz/nutrition_manager`, plus **55** optional `resourcepacks/*_nutrition_compat` directories.
+Their registered pack IDs use `wandererz`, not `nutritionz`. Per-system complete examples and their
+exact paths are in [Datapack Creation](Developer-Datapack-Creation).
+
 ## Entrypoints (`fabric.mod.json`)
 
 ```json
-"entrypoints": {
-  "main":   ["net.wandererz.WandererzMain", "net.jobsaddon.JobsAddonMain", "net.rpgdifficulty.RpgDifficultyMain", "draylar.tiered.Tiered", "net.partyaddon.PartyAddonMain", "net.spoiledz.SpoiledZMain"],
-  "client": ["net.wandererz.WandererzClient", "net.jobsaddon.JobsAddonClient", "net.rpgdifficulty.RpgDifficultyClient", "draylar.tiered.TieredClient", "net.partyaddon.PartyAddonClient", "net.spoiledz.SpoiledZClient"],
-  "modmenu": ["net.wandererz.config.ModMenuIntegration"]
+{
+  "entrypoints": {
+    "main": ["net.wandererz.WandererzMain", "net.jobsaddon.JobsAddonMain", "net.rpgdifficulty.RpgDifficultyMain", "draylar.tiered.Tiered", "net.partyaddon.PartyAddonMain", "net.spoiledz.SpoiledZMain", "net.nutritionz.NutritionMain"],
+    "client": ["net.wandererz.WandererzClient", "net.jobsaddon.JobsAddonClient", "net.rpgdifficulty.RpgDifficultyClient", "draylar.tiered.TieredClient", "net.partyaddon.PartyAddonClient", "net.spoiledz.SpoiledZClient", "net.nutritionz.NutritionClient"],
+    "modmenu": ["net.wandererz.config.ModMenuIntegration"]
+  }
 }
 ```
 
-`main`/`client` are **additive arrays** — Fabric Loader calls `onInitialize()`/`onInitializeClient()` on every listed class, so JobsAddon's, RpgDifficulty's, Tiered's, PartyAddon's, and SpoiledZ's entrypoints were all simply appended without touching their initializer logic. `modmenu` is **not** additive (Mod Menu keys its config-screen map by mod id, one slot per id), which is why only one combined class is registered there, now with six buttons — see [JobsAddon Integration](Developer-JobsAddon-Integration), [RpgDifficulty Integration](Developer-RpgDifficulty-Integration), [Tiered Integration](Developer-Tiered-Integration), [PartyAddon Integration](Developer-PartyAddon-Integration), and [SpoiledZ Integration](Developer-SpoiledZ-Integration) for the reasoning.
+This is the gameplay/Mod Menu portion of the manifest, not a complete replacement for
+`fabric.mod.json`. Fabric invokes every listed `main`/`client` entrypoint; Mod Menu exposes one
+config factory per mod ID. The combined chooser now has **seven system buttons plus Done**.
+All generated configs use `config/WandererZ/`; `ConfigMigration` moves matching legacy files when safe.
+RPG Difficulty uses Gson `.json`; the other six configs use Jankson `.json5`.
+
+The core config has six restart-required integration toggles. Nutrition registers its config before
+checking its toggle, preserving chooser access when disabled; it skips food hooks/loaders/network
+registration when disabled.
 
 ## Bundled vs. required-separate dependencies
 
 Tiered introduced the jar's first example of both patterns side by side, and SpoiledZ added a third dependency category on top:
 
-- **Bundled (shaded into the jar via Loom's `include(...)`)**: `reach-entity-attributes` (from Tiered) and `capsaicin-1.20` (from SpoiledZ) — end users don't need to install them themselves; they show up as auto-generated `META-INF/jars/*.jar` entries in the built jar.
-- **Required, separately-installed**: `AutoTag` (Tiered) and `Fabric Seasons` (SpoiledZ) — declared only in `depends` (`"autotag-convention": ">=2.0.2+1.20"`, `"seasons": "*"`), not bundled, matching each addon's own upstream non-`include` Gradle dependency declaration for that dependency.
+- **Bundled nested jars via Loom `include(...)`**: Reach Entity Attributes and Capsaicin; no separate download.
+- **Required separately**: Fabric API, Cloth Config, LibZ, and AutoTag.
+- **Optional season providers**: Fabric Seasons, or Serene Seasons with GlitchCore. Fabric Seasons wins
+  if both are present; without either, spoilage timing is disabled with a warning.
+- **Other optional integrations**: Dehydration for non-food drink nutrition, and mod-specific mixins/
+  data packs. Dehydration classes are isolated so nutrition works without that mod.
+
+Nutrition's server maps must not be reused as client display caches: an integrated server shares a JVM.
+Separate caches and server-authoritative snapshots prevent client packets from mutating gameplay state.
+Capsaicin supplies a single food/cake-consumption path shared with spoilage.
 
 ## One important runtime detail: `FabricLoader.getModContainer(id)`
 
 Unlike resource namespaces, `FabricLoader.getModContainer(id)` **is** id-sensitive — it only resolves real registered Fabric mod ids. `net.jobsaddon.init.EventInit` uses this to register the 8 built-in compat resource packs via `ResourceManagerHelper.registerBuiltinResourcePack(...)`. Because the merged mod's id is `wandererz` (not `jobsaddon`), all 8 call sites use `FabricLoader.getInstance().getModContainer("wandererz")` — using the old `"jobsaddon"` id here would throw `NoSuchElementException` via `.orElseThrow()`. RpgDifficulty's source has no equivalent `getModContainer` calls, so no analogous fix was needed there.
+
+Nutrition applies the same rule to all 55 built-in packs: use the real owning `wandererz` container while
+retaining original data namespaces. See [NutritionZ Integration](Developer-NutritionZ-Integration).

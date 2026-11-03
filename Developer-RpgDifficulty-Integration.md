@@ -2,7 +2,35 @@
 
 This page documents *why* and *how* [Globox1997/RpgDifficulty](https://github.com/Globox1997/RpgDifficulty/tree/1.20) was merged directly into WandererZ in v1.6.0, following the same playbook as the [JobsAddon merge](Developer-JobsAddon-Integration) in v1.5.0.
 
-Implementing PR: [#3 — Integrate RpgDifficulty directly into WandererZ](https://github.com/Atlasroar/LevelZ/pull/3).
+Implementing PR: [#3 — Integrate RpgDifficulty directly into WandererZ](https://github.com/Atlasroar/WandererZ/pull/3).
+
+**Current state (v2.7.0):** The original merge history below is preserved. Config now lives at
+`config/WandererZ/rpgdifficulty.json`; `enableRpgDifficulty` requires a restart. PlayerEx compatibility
+now resolves its native `playerex:level` attribute rather than compiling against the deleted
+PlayerEx/Data Attributes Director's Cut downloads. NamePlate remains optional.
+
+## Datapack template
+
+Start with the [pack scaffold](Developer-Datapack-Creation#pack-scaffold-and-installation).
+File: `data\rpgdifficulty\difficulty\wiki_nether.json`
+
+```json
+{
+  "dimension": "minecraft:the_nether",
+  "increasingDistance": 300,
+  "distanceFactor": 0.1,
+  "timeFactor": 0.0,
+  "maxFactorHealth": 3.0,
+  "maxFactorDamage": 3.0,
+  "maxFactorProtection": 1.5,
+  "maxFactorSpeed": 2.0
+}
+```
+
+Omitted supported fields inherit the global configuration. This example disables time-based growth
+in the Nether; global `levelFactor`/`playerRadius` cannot be overridden through this format.
+Avoid multiple files for the same dimension. For the complete field list and a `c:bosses` entity-type
+tag template, see [RPG Difficulty datapacks](Developer-Datapack-Creation#3-rpg-difficulty-datapacks).
 
 ## Why this was safe to do mechanically
 

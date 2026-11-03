@@ -2,7 +2,36 @@
 
 This page documents *why* and *how* [Globox1997/JobsAddon](https://github.com/Globox1997/JobsAddon/tree/1.20) was merged directly into WandererZ in v1.5.0, as a reference for future similar merges and for anyone auditing the change.
 
-Implementing PRs: [#1 — Integrate JobsAddon directly into WandererZ](https://github.com/Atlasroar/LevelZ/pull/1), [#2 — Add 1.5.0 changelog and issue templates](https://github.com/Atlasroar/LevelZ/pull/2).
+Implementing PRs: [#1 — Integrate JobsAddon directly into WandererZ](https://github.com/Atlasroar/WandererZ/pull/1), [#2 — Add 1.5.0 changelog and issue templates](https://github.com/Atlasroar/WandererZ/pull/2).
+
+**Current state (v2.7.0):** The methodology below describes the original v1.5.0 merge. The shared chooser
+now has seven system buttons; Jobs config lives at `config/WandererZ/jobsaddon.json5`, and the main
+config's `enableJobsAddon` switch requires a restart. Datapacks retain the `jobsaddon` namespace.
+
+## Datapack template
+
+Start with the [pack scaffold](Developer-Datapack-Creation#pack-scaffold-and-installation).
+File: `data\jobsaddon\farmer\wiki_farmer.json`
+
+```json
+{
+  "5": {
+    "replace": false,
+    "items": ["minecraft:wheat"],
+    "crafting": ["minecraft:cake"],
+    "smoker": ["minecraft:baked_potato"]
+  }
+}
+```
+
+`"5"` means **five job XP per matching action**, not job level 5. The loader reads numeric XP keys
+from `0` through `jobMaxLevel - 1`. Crop drops, crafting outputs, and smoker outputs are separate arrays.
+Use a unique path for additions; override a built-in file's exact path to change it reliably.
+`replace: true` affects the job's whole XP bucket.
+
+See [all eight job templates, tags, recipe exclusions, and advancement JSON](Developer-Datapack-Creation#2-jobs-datapacks).
+The brewer's `effects` array takes potion IDs such as `minecraft:swiftness`, not `minecraft:speed`.
+After removing old job definitions, restart if `/reload` leaves stale XP mappings.
 
 ## Why this was safe to do mechanically
 

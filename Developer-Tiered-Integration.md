@@ -2,6 +2,44 @@
 
 This page documents *why* and *how* [Globox1997/tiered](https://github.com/Globox1997/tiered/tree/1.20) was merged directly into WandererZ in v2.1.0, following the same playbook as the [JobsAddon](Developer-JobsAddon-Integration) and [RpgDifficulty](Developer-RpgDifficulty-Integration) merges.
 
+**Current state (v2.7.0):** This history describes the initial merge. Tiered config now lives at
+`config/WandererZ/tiered.json5`; `enableTiered` requires a restart. AutoTag is still installed separately,
+and Reach Entity Attributes is bundled.
+
+## Datapack template
+
+Start with the [pack scaffold](Developer-Datapack-Creation#pack-scaffold-and-installation).
+File: `data\tiered\item_attributes\custom\lucky_sword.json`
+
+```json
+{
+  "id": "wandererz_custom:lucky_sword",
+  "verifiers": [{"id": "minecraft:iron_sword"}],
+  "weight": 10,
+  "style": {"color": "green"},
+  "attributes": [
+    {
+      "type": "minecraft:generic.luck",
+      "modifier": {
+        "name": "wandererz_custom:lucky_sword",
+        "operation": "ADDITION",
+        "amount": 1.0
+      },
+      "optional_equipment_slots": ["MAINHAND"]
+    }
+  ]
+}
+```
+
+This adds a modifier that can roll on iron swords, granting +1 luck while held. Use a unique modifier ID
+and path; override an existing modifier at its original path rather than duplicate its ID in another
+file. Tiered attribute entries use `amount`, whereas Nutrition's use `value`.
+
+See [full Tiered templates](Developer-Datapack-Creation#4-tiered-datapacks) for tag verifiers,
+custom attributes, NBT, reforging materials, exclusion tags, and tooltip borders. Tooltip borders are
+**client resource-pack assets**, not server datapack data. Custom dig speed is
+`tiered:generic.dig_speed`, not the nonexistent `minecraft:generic.dig_speed`.
+
 ## Why this was different from the previous two merges
 
 Tiered is a standalone item-tiering/anvil-reforging mod, but unlike RpgDifficulty it was built as an **optional addon for the original LevelZ mod specifically** — it shipped a `modCompileOnly 'maven.modrinth:levelz:1.4.10'` compile dependency and hard `import net.levelz.*` statements in two files, gated behind `FabricLoader.isModLoaded("levelz")`. Since Tiered is now bundled in the same jar as WandererZ, this soft dependency became a tautology (always true) rather than a real integration point, so it needed targeted find-and-replace rather than a net-new compat mixin.

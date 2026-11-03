@@ -1,15 +1,24 @@
 # Compatibility
 
-WandererZ (with Jobs, RPG Difficulty, Tiered, Party, and Food Spoilage integrated) interoperates with several other mods. Most of these are optional — they just unlock extra behavior when present. Note: RPG Difficulty's WandererZ-based mob scaling is now built-in and always active (see [RPG Difficulty](Player-RpgDifficulty)), not conditional on a separate install anymore.
+WandererZ v2.7.0 includes Jobs, RPG Difficulty, Tiered, Party, Food Spoilage, and Nutrition.
+Most integrations listed below are optional. WandererZ-based mob scaling is available internally,
+but its `levelFactor` defaults to `0.0` until the server opts in.
 
 ## Required dependencies
 
 | Mod | What it's used for |
 |---|---|
+| [Fabric API](https://modrinth.com/mod/fabric-api) | Shared Fabric hooks |
+| [Cloth Config](https://modrinth.com/mod/cloth-config) | Configuration |
+| [LibZ](https://modrinth.com/mod/libz) | Inventory tabs |
 | [AutoTag](https://www.curseforge.com/minecraft/mc-mods/autotag) | Provides the item tags (`c:pickaxes`, `c:armor`, etc.) that Tiered's tier modifiers key off of — required, install separately |
-| [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) | Drives the season/calendar clock that Food Spoilage's spoilage timing is based on — one of Fabric Seasons/Serene Seasons is required, install separately |
 
+### Optional season providers
 
+Food Spoilage can use [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) or
+[Serene Seasons](https://modrinth.com/mod/serene-seasons) with [GlitchCore](https://modrinth.com/mod/glitchcore).
+Fabric Seasons is preferred if both are installed. Without either provider, spoilage timing is disabled,
+not a startup failure. Nutrition does not need a season provider.
 
 ## Optional gameplay-integration mods
 | Mod | What it unlocks |
@@ -26,9 +35,12 @@ WandererZ (with Jobs, RPG Difficulty, Tiered, Party, and Food Spoilage integrate
 | [Clumps](https://modrinth.com/mod/clumps) | Party's shared-XP system correctly handles clumped XP orbs instead of treating them as a single large orb |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | Party group members' positions can show up as markers on your map |
 | [Expanded Delight](https://modrinth.com/mod/expanded-delight) | Food Spoilage compat mixins for Expanded Delight's food/block entities |
-| [Vinery](https://modrinth.com/mod/lets-do-vinery) | Food Spoilage compat mixins for Vinery's cutting board, juicer, and apple press block entities |
+| [Vinery](https://modrinth.com/mod/lets-do-vinery) | Food Spoilage compat for cooking pot, apple press, and wood-fired oven block entities |
+| [Dehydration](https://modrinth.com/mod/dehydration) | Nutrition for configured non-food drinks; cross-mod drink packs for Meadow, NetherVinery, and Vinery |
 
-These are all **optional compile-time dependencies**; the mixins that use them are conditionally applied only if the target mod is actually loaded (see [Developer Architecture](Developer-Architecture) for how).
+These remain optional at runtime. Compat mixins or event hooks activate only when their matching mods
+are loaded. Since v2.7.0, PlayerEx level lookup uses the native `playerex:level` attribute without
+downloading the removed PlayerEx/Data Attributes Director's Cut projects at build time.
 
 ## Food Spoilage datapack compatibility (no install required)
 
@@ -49,11 +61,25 @@ food from the following mods spoils correctly out of the box:
 See [Developer: Datapack Creation](Developer-Datapack-Creation#5-food-spoilage-datapacks) for the tag
 format and how to customize this list yourself.
 
-## Bundled dependency
+## Nutrition datapack compatibility
+
+Nutrition adds **55 built-in optional packs**, activated by default only for their detected mods.
+Examples include Farmer's Delight and its addons, Bakery, Beachparty, Brewery, Candlelight,
+FarmAndCharm, HerbalBrews, Meadow, Vinery, NetherVinery, Create/Create Crafts & Additions, Ad Astra,
+AdventureZ, BetterEnd, BetterNether, Naturalist, Supplementaries, and other food/fishing mods.
+Three combined packs require **both Dehydration and Meadow, NetherVinery, or Vinery**.
+
+The packs appear in `/datapack list` as `wandererz:*_nutrition_compat`. They add nutrition values,
+not spoilage exemptions or new items. Standalone NutritionZ must not be installed alongside WandererZ.
+See [Nutrition](Player-NutritionZ) and [developer templates](Developer-Datapack-Creation#6-nutrition-datapacks)
+to add support or override values.
+
+## Bundled dependencies
 
 | Mod | What it's used for |
 |---|---|
-| [Capsaicin](https://github.com/Siphalor/capsaicin) | Food-eaten/food-properties-modification event hooks Food Spoilage is built on — bundled directly in the jar, no separate install needed |
+| [Capsaicin](https://github.com/Siphalor/capsaicin) | Shared food/cake events for spoilage and nutrition, plus spoilage food-property adjustments |
+| [Reach Entity Attributes](https://github.com/JamiesWhiteShirt/reach-entity-attributes) | Tiered's reach/attack-range modifiers |
 
 ## Built-in resource pack compatibility
 

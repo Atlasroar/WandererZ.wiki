@@ -1,6 +1,9 @@
 # API Usage
 
-This page shows the actual access-interface APIs used to bridge `net.wandererz` and `net.jobsaddon` (and that third-party addons can also hook into, since both are implemented on vanilla entity classes via Mixin and are safe to cast against on any `PlayerEntity`/`ServerPlayerEntity`).
+These v2.7.0 APIs bridge the integrated systems and can be used by Java addons. Perform gameplay
+mutations on the server thread and check the relevant integration is enabled; an interface being
+present does not mean every feature has registered its networking/events.
+For data-only customizations use the [template index](Developer-Datapack-Creation#template-index).
 
 ## Granting WandererZ XP / levels from other code
 
@@ -116,6 +119,29 @@ Both mods register custom advancement criteria so datapacks/advancements can rea
 CriteriaInit.JOB_UP.trigger((ServerPlayerEntity) playerEntity, string, getJobLevel(string));
 ```
 
+### Advancement datapack template
+
+File: `data\wandererz_custom\advancements\miner_20.json`
+
+```json
+{
+  "criteria": {
+    "miner_level_20": {
+      "trigger": "jobsaddon:job_up",
+      "conditions": {
+        "job_name": "miner",
+        "job_level": 20
+      }
+    }
+  }
+}
+```
+
+Use the [pack scaffold](Developer-Datapack-Creation#pack-scaffold-and-installation) to install it.
+Core `wandererz:level` and `wandererz:skill` examples are included in
+[core templates](Developer-Datapack-Creation#advancement-criteria).
+Party and Nutrition register no dedicated advancement criterion.
+
 ## Cross-referencing player data on respawn
 
 `net.jobsaddon.mixin.player.PlayerManagerMixin#respawnPlayerMixin` shows the canonical pattern for migrating per-player job state across the respawn entity swap:
@@ -139,3 +165,72 @@ double level = ((PlayerStatsManagerAccess) playerEntity).getPlayerStatsManager()
 This mixin is runtime-gated by `RpgDifficultyMixinPlugin` on `FabricLoader.isModLoaded("wandererz")`, which is always `true` in the merged jar — see [RpgDifficulty Integration](Developer-RpgDifficulty-Integration) for why that's intended.
 
 See [Architecture](Developer-Architecture) for the full package/mixin map these APIs live in.
+
+## Party GroupManager static utilities
+
+Party's `GroupManagerAccess` is implemented on players. Its manager exposes `getGroupPlayerIdList()`
+and `getGroupLeaderId()` for membership queries. Check `enablePartyAddon` before invoking membership
+operations. The following calls take a **server player** and run on the server thread:
+
+```java
+net.partyaddon.group.GroupManager group =
+        ((net.partyaddon.access.GroupManagerAccess) serverPlayer).getGroupManager();
+if (group.getInvitationPlayerId() != null) {
+    net.partyaddon.group.GroupManager.tryJoinGroup(serverPlayer, group.getInvitationPlayerId());
+}
+```
+
+For a voluntary departure:
+
+```java
+net.partyaddon.group.GroupManager.leaveGroup(serverPlayer, false);
+```
+
+Pass the manager's stored inviter UUID, not a UUID supplied unchecked by a client. `tryJoinGroup`
+does not itself establish that an arbitrary inviter UUID is an authorized invitation.
+`leaveGroup`'s boolean distinguishes a kick from a voluntary departure.
+Party size and XP sharing are config-only, not datapack settings; see the
+[complete config template](Developer-PartyAddon-Integration#configuration-template-not-a-datapack).
+
+## Nutrition HungerManagerAccess
+
+`net.nutritionz.access.HungerManagerAccess` is implemented on the vanilla `HungerManager`,
+**not** directly on the player:
+
+```java
+public interface HungerManagerAccess {
+    void addNutritionLevel(int type, int level);
+    void decrementNutritionLevel(int type, int level);
+    void setNutritionLevel(int type, int level);
+    int getNutritionLevel(int type);
+}
+```
+
+| Index | Nutrient |
+|---|---|
+| 0 | carbohydrates |
+| 1 | protein |
+| 2 | fat |
+| 3 | vitamins |
+| 4 | minerals |
+
+Example in server-side addon code:
+
+```java
+if (!player.getWorld().isClient() && net.nutritionz.NutritionMain.isEnabled()) {
+    net.nutritionz.access.HungerManagerAccess hunger =
+            (net.nutritionz.access.HungerManagerAccess) player.getHungerManager();
+    hunger.addNutritionLevel(1, 10);
+    int protein = hunger.getNutritionLevel(1);
+}
+```
+
+Use only indices `0..4`. Mutations clamp levels to `0..maxNutrition`, are persisted with hunger NBT,
+and are reflected by periodic server effect checks/screen requests. Do not write client-side levels
+as authoritative gameplay state.
+
+To apply the configured values of an entire food item from a custom **nonstandard consumption**
+path, use `net.nutritionz.init.EventInit.addNutrition(player, stack)` instead of reading static maps
+yourself. It already checks the feature toggle and server side. **Do not call it again for normal
+food/cake consumption**, since Capsaicin already processes that event once. Prefer
+[food/effect datapacks](Developer-NutritionZ-Integration#food-value-datapack-template) when no code is needed.

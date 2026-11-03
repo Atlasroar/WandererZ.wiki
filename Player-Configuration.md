@@ -1,15 +1,30 @@
 # Configuration
 
-WandererZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with [Mod Menu](https://modrinth.com/mod/modmenu). Since v1.6.0 a single **WandererZ** entry in Mod Menu opens a small chooser screen with buttons for each merged system:
+WandererZ uses [Cloth Config](https://modrinth.com/mod/cloth-config) and integrates with
+[Mod Menu](https://modrinth.com/mod/modmenu). In v2.7.0, **Mod Menu > WandererZ** opens a chooser
+for seven systems:
 
-- **WandererZ** — opens the original WandererZ config (`WandererzConfig`, saved as `config/wandererz.json`)
-- **Jobs** — opens the Jobs config (`JobsAddonConfig`, saved as `config/jobsaddon.json`)
-- **Rpg Difficulty** — opens the RPG Difficulty config (`RpgDifficultyConfig`, saved as `config/rpgdifficulty.json`)
-- **Tiered** — opens the Tiered config (`TieredConfig`, saved as `config/tiered.json`)
-- **Party** — opens the Party config (`PartyAddonConfig`, saved as `config/partyaddon.json`)
-- **Food Spoilage** — opens the Food Spoilage config (`SpoiledZConfig`, saved as `config/spoiledz.json`)
+| Screen | File relative to the Minecraft instance |
+|---|---|
+| WandererZ | `config/WandererZ/wandererz.json5` |
+| Jobs | `config/WandererZ/jobsaddon.json5` |
+| RPG Difficulty | `config/WandererZ/rpgdifficulty.json` |
+| Tiered | `config/WandererZ/tiered.json5` |
+| Party | `config/WandererZ/partyaddon.json5` |
+| Food Spoilage | `config/WandererZ/spoiledz.json5` |
+| Nutrition | `config/WandererZ/nutritionz.json5` |
 
-This chooser exists because Mod Menu can only register one config screen per mod id, and merging the mods meant all six config screens now live under the single `wandererz` id.
+The shared folder was introduced in v2.6.0. Matching older top-level files migrate automatically
+when the destination does not already exist. Back up files before manual edits and edit while the
+client/server is stopped. RPG Difficulty uses JSON; the others use JSON5. Disabled integrations may
+not generate their config file until first enabled.
+
+## Integration toggles
+
+The main WandererZ config's **Integrations** category exposes these booleans, all `true` by default:
+`enableJobsAddon`, `enableRpgDifficulty`, `enableTiered`, `enablePartyAddon`, `enableSpoiledZ`,
+and `enableNutritionZ`. **Restart after changing them** because registration occurs at startup.
+The core leveling system has separate progression options, not a seventh integration toggle.
 
 ## Notable WandererZ options
 - XP gain rates per activity (mining, combat, farming, fishing, brewing, etc.)
@@ -31,7 +46,7 @@ This chooser exists because Mod Menu can only register one config screen per mod
 | `moneyMultiplicator` | 20 | Numismatic Overhaul currency granted per job level (if installed) |
 | `allowMaxLvlProgress` | false | Allow continuing to earn job XP past max level |
 
-All config files live in your instance's `config/` folder and can also be hand-edited while the server/client is stopped.
+All generated files live under `config/WandererZ/`, not loose in the top-level `config/` folder.
 
 See [Jobs](Player-Jobs) for how these options affect gameplay.
 
@@ -80,7 +95,27 @@ See [Party](Player-PartyAddon) for how these options affect gameplay.
 |---|---|---|
 | `seasonSpoilage` | 4 | Number of seasons that pass before a tracked food item is 100% spoiled |
 | `freshCrafting` | false | Reset an item's spoilage timer back to zero when crafted with fresh ingredients |
-| `effectChance` | 35 | Percent chance of a negative status effect when eating spoiled food |
-| `effectDuration` | 400 | Duration (in ticks) of that negative status effect |
+| `effectDuration` | 400 | Duration in ticks of the fixed low-freshness status effects |
 
-See [Food Spoilage](Player-SpoiledZ) for how these options affect gameplay.
+Since v2.5.0, `effectChance` no longer exists. Eating food at 25% freshness always applies Poison I;
+fully spoiled stacks turn into rotten flesh. Spoilage timing requires an optional season provider.
+See [Food Spoilage](Player-SpoiledZ) for details.
+
+## Nutrition options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `maxNutrition` | 300 | Maximum per nutrient; new/missing save values start at half |
+| `negativeNutrition` | 30 | Low-range effects apply at or below this amount |
+| `positiveNutrition` | 270 | High-range effects apply at or above this amount |
+| `posX` / `posY` | 162 / 5 | Client inventory-button position relative to the inventory panel |
+| `carbohydrateItemId` | `minecraft:sugar` | Carbohydrate meter icon |
+| `proteinItemId` | `minecraft:chicken` | Protein meter icon |
+| `fatItemId` | `minecraft:porkchop` | Fat meter icon |
+| `vitaminItemId` | `minecraft:apple` | Vitamin meter icon |
+| `mineralItemId` | `minecraft:iron_nugget` | Mineral meter icon |
+
+Thresholds must satisfy `0 <= negativeNutrition < positiveNutrition <= maxNutrition`.
+On a server, its values and thresholds control gameplay and the nutrition display; button position
+and icon preferences are client-side. Per-food nutrient values and high/low effects belong in
+[datapacks](Developer-Datapack-Creation#6-nutrition-datapacks), not in this config.

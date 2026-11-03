@@ -2,22 +2,31 @@
 
 ## Toolchain
 
-- **JDK 17** (required by both Gradle's build-script tooling and the project's compile target: `tasks.withType(JavaCompile) { options.release = 17 }`)
+- **JDK 17** is the project's validated local/CI toolchain; Java compilation targets release 17.
 - **Gradle 8.8** via the wrapper (`./gradlew`) with [Fabric Loom](https://github.com/FabricMC/fabric-loom) `1.7.x` (bumped from Gradle 8.1.1 / Loom 1.3 in v1.6.0 — the RpgDifficulty merge pulled in dependency jars built with a newer mixin-config `remap` format that Loom 1.3 cannot parse; see [RpgDifficulty Integration](Developer-RpgDifficulty-Integration))
 - Minecraft `1.20.1`, Yarn mappings `1.20.1+build.10`
 
-> Gradle requires JDK 17 for its build-script tooling and does not support running under JDK 21+ ("Unsupported class file major version 65"). Make sure `JAVA_HOME` points at a JDK 17 installation before invoking the wrapper.
+Set `JAVA_HOME` to JDK 17 for reproducible project builds. This is project toolchain guidance, not a
+claim that Gradle 8.8 itself cannot run on Java 21.
 
 ## Common commands
 
-```sh
-./gradlew compileJava   # fast compile-only check
-./gradlew build         # full build: compile, process resources, jar, remapJar, remapSourcesJar
-./gradlew runClient     # launch a dev client
-./gradlew runServer     # launch a dev server
+```powershell
+.\gradlew.bat compileJava
+.\gradlew.bat build
+.\gradlew.bat runGameTest
+.\gradlew.bat runClient
+.\gradlew.bat runServer
 ```
 
-Build output: `build/libs/wandererz-<mod_version>.jar` and `wandererz-<mod_version>-sources.jar`.
+On Linux/macOS, use `./gradlew` with the same task names.
+Build output is `build/libs/wandererz-<mod_version>.jar` and
+`wandererz-<mod_version>-sources.jar`; the v2.7.0 playable jar is `wandererz-2.7.0.jar`.
+`build` and `runGameTest` are separate commands: do not assume the former starts the server game tests.
+
+The `src/gametest` source set supplies seven Nutrition integration tests: save/default compatibility,
+single-counted foods, cake, effect transitions/reloads/creative cleanup, disabled behavior,
+exhaustion depletion, and repeated datapack overrides. It is not part of the production mod.
 
 ## Versioning (SemVer)
 
@@ -31,13 +40,29 @@ Other relevant properties in `gradle.properties`: `minecraft_version`, `yarn_map
 
 ## CI (`.github/workflows`)
 
-- **`build.yml`** — runs on every push/PR, builds on JDK 17 across Ubuntu and Windows via `./gradlew build`.
+- **`build.yml`** — runs on every push/PR on `ubuntu-24.04` and `windows-latest` with Java 17.
+  Each job runs `build`, then `runGameTest`; the Linux Java 17 job uploads `build/libs/` using
+  `actions/upload-artifact@v4`.
 - **`publish.yml`** — manual (`workflow_dispatch`) release pipeline: builds, reads `mod_version`/`minecraft_version` from `gradle.properties`, publishes to Modrinth + CurseForge via [mc-publish](https://github.com/Kir-Antipov/mc-publish) using `CHANGELOG.md` as the changelog body, then posts a Discord webhook announcement.
 
 ## Release checklist
 
 1. Bump `mod_version` in `gradle.properties` (following SemVer above).
-2. Rewrite `CHANGELOG.md` with an `### Added` / `### Fixed` / `### Changed` summary of the release (this file is read verbatim by `publish.yml`).
-3. Merge to the `1.20` branch.
-4. Tag the merge commit (`git tag -a vX.Y.Z -m "..."`, `git push origin vX.Y.Z`) and create a GitHub Release with the built jars attached.
-5. Run the `publish` workflow (or dispatch it manually) to push to Modrinth/CurseForge and announce on Discord.
+2. Update `CHANGELOG.md` with Added / Fixed / Changed sections (read by `publish.yml`).
+3. Merge the reviewed PR into `1.20` and wait for the merge-commit build and game-test checks.
+4. Download the matching successful CI artifacts. Tag that exact commit as `vX.Y.Z` and publish a
+   GitHub release with the binary jar; attach sources separately if desired. Verify the tag, version,
+   attachment upload, and checksums.
+5. If separately requested, dispatch `publish.yml` for Modrinth/CurseForge and Discord. A GitHub tag
+   or release **does not automatically dispatch** this workflow.
+
+The published [v2.7.0 GitHub release](https://github.com/Atlasroar/WandererZ/releases/tag/v2.7.0)
+uses the successful CI-built jar from the merge of [#14](https://github.com/Atlasroar/WandererZ/pull/14).
+GitHub publication alone does not mean the external publishing workflow has run.
+
+## Shipping datapack documentation
+
+Use [the scaffold and complete templates](Developer-Datapack-Creation#template-index) for release-specific
+pack changes. Keep `pack_format: 15` for Minecraft 1.20.1, verify item/attribute IDs against the current
+loaders, and distinguish server `data` files from client `assets` files. Each developer integration page
+contains a focused template; Party explicitly supplies a config template because it has no datapack loader.

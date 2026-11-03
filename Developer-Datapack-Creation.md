@@ -1,22 +1,75 @@
 # Datapack Creation
 
-WandererZ is made up of five formerly-separate mods (core WandererZ, Jobs, RPG Difficulty, Tiered,
-Food Spoilage), and each one exposes its own datapack folder for overriding default settings.
-Player-attribute-affecting settings are changed via the config files instead (see
-[Configuration](Player-Configuration)); everything else listed below can be overridden per-world with a
-datapack. Party has no datapack-configurable content.
+This reference targets **WandererZ v2.7.0 / Minecraft 1.20.1**. The seven integrated codebases retain
+their original data namespaces. Core restrictions, job XP, dimension difficulty, Tiered modifiers,
+spoilage tags, and nutrition can be changed through server datapacks. Party uses config/API controls,
+not a datapack loader. Global skill bonuses and other system settings still live in
+[config files](Player-Configuration).
 
-If you don't know how to create a datapack, check out the
-[Minecraft Wiki Data Pack article](https://minecraft.wiki/w/Data_Pack) and try making your first one for
-the vanilla game before tackling any of the sections below.
+Every `json` block below is a complete JSON document. Save it at the path immediately above it;
+paths are relative to the pack root unless explicitly marked as configuration or a resource pack.
+Templates are alternatives, not a requirement to install every example together.
+
+## Template index
+
+| System | Templates |
+|---|---|
+| Pack setup | [Metadata, installation, overrides, and reloading](#pack-scaffold-and-installation) |
+| Core progression | [Seven restriction folders, custom targets, enchanting tiers, advancements](#1-wandererz-core-datapacks) |
+| Jobs | [All eight jobs, tags, restricted recipes, job advancements](#2-jobs-datapacks) |
+| RPG Difficulty | [Dimension overrides and boss tag](#3-rpg-difficulty-datapacks) |
+| Tiered | [Attribute modifiers, verifiers/NBT, reforging, tags, client tooltip resources](#4-tiered-datapacks) |
+| Food Spoilage | [Spoiling/exemption tags and optional mod entries](#5-food-spoilage-datapacks) |
+| Nutrition | [Food values, high/low effects, and clearing effects](#6-nutrition-datapacks) |
+| Party | [Config-only template; no invented datapack format](#7-party-configuration-not-a-datapack) |
+
+## Pack scaffold and installation
+
+Create a folder such as `wandererz_custom` containing `pack.mcmeta` and a `data` folder. For example:
+
+```text
+wandererz_custom\
+  pack.mcmeta
+  data\
+    wandererz_custom\
+      nutrition\
+        custom_foods.json
+```
+
+File: `pack.mcmeta`
+
+```json
+{
+  "pack": {
+    "pack_format": 15,
+    "description": "WandererZ 2.7.0 server customizations"
+  }
+}
+```
+
+Put the folder, or a ZIP with `pack.mcmeta` at its root, inside the world's `datapacks` directory
+(`saves\<world>\datapacks` in singleplayer). Run `/reload` with operator permission, check
+`/datapack list enabled`, and inspect the server log for invalid IDs/fields. The associated integration
+must be enabled at startup. Custom item/block/entity IDs must exist in the installed mod set.
+
+For any loader, a higher-priority pack wins when it supplies **the same namespace and resource path**.
+To change an existing file, copy its exact path from
+[the built-in data](https://github.com/Atlasroar/WandererZ/tree/1.20/src/main/resources/data).
+For additions, choose a new filename; do not assume two differently named files combine identically
+across every system. Standard tags merge unless `"replace": true`; other loaders have their own rules
+described below. Avoid competing definitions of the same target in multiple different files.
+
+`/reload` is the first step, but older Jobs/reforge collections can retain removed entries. Restart
+after removing definitions if stale behavior persists. Nutrition explicitly clears/rebuilds its maps,
+resends food values, and removes stale attribute modifiers on the next effect check.
+Client tooltip assets require a **resource pack** and a client resource reload, not `/reload`.
 
 ---
 
 ## 1. WandererZ (core) datapacks
 
-Folder path: `data\wandererz\FOLDER\YOURFILE.json`
-
-Caution! Make sure you name the files differently than the existing ones.
+Folder path: `data\wandererz\<folder>\<name>.json`. These loaders also scan other namespaces, but
+using the original namespace makes overrides easy to trace.
 
 Each locking file can choose its depending skill except for the mining and brewing list. The available
 skills are:
@@ -46,11 +99,12 @@ There are 7 different folders for different locking things:
 
 ### 1. Block
 
-The block category stands for the use of a few vanilla blocks. Example:
+The block category restricts interactions with named vanilla blocks.
+File: `data\wandererz\block\wiki_anvil.json`
 
 ```json
 {
-    "replace": false,
+    "replace": true,
     "skill": "smithing",
     "level": 10,
     "block": "minecraft:anvil"
@@ -67,7 +121,9 @@ The block category stands for the use of a few vanilla blocks. Example:
 "minecraft:loom","minecraft:pumpkin","minecraft:smithing_table","minecraft:smoker","minecraft:stonecutter","minecraft:fletching_table","minecraft:crafting_table"
 ``
 
-It will only cancel the interaction with the block. Custom block restrictions are also supported:
+It will only cancel the interaction with the block. Custom block restrictions are also supported. This runnable example restricts a vanilla chest;
+replace `object` with an installed mod's block ID to target a modded block.
+File: `data\wandererz\block\wiki_chest.json`
 
 ```json
 {
@@ -75,27 +131,31 @@ It will only cancel the interaction with the block. Custom block restrictions ar
     "skill": "smithing",
     "level": 10,
     "block": "minecraft:custom_block",
-    "object": "modid:blockid"
+    "object": "minecraft:chest"
 }
 ```
 
-The enchanting table list takes an unlocking-level list inside its json file:
+The enchanting table uses **`enchanting_tier`**, not `enchanting`, for its three tier unlocks.
+File: `data\wandererz\block\wiki_enchanting_table.json`
 
 ```json
-"enchanting": [
-    5,
-    10,
-    18
-]
+{
+  "replace": true,
+  "skill": "alchemy",
+  "level": 5,
+  "block": "minecraft:enchanting_table",
+  "enchanting_tier": [5, 10, 18]
+}
 ```
 
 ### 2. Entity
 
-Locks interaction with the set entity. Example:
+Locks interaction with the set entity.
+File: `data\wandererz\entity\wiki_cow.json`
 
 ```json
 {
-    "replace": false,
+    "replace": true,
     "skill": "farming",
     "level": 7,
     "entity": "minecraft:cow"
@@ -108,7 +168,8 @@ Locks interaction with the set entity. Example:
 "minecraft:axolotl","minecraft:piglin","minecraft:wolf","minecraft:tadpole","minecraft:allay","minecraft:goat"
 ``
 
-Custom entity restrictions are also supported:
+Custom entity restrictions are also supported. Replace `object` to target a modded entity.
+File: `data\wandererz\entity\wiki_chicken.json`
 
 ```json
 {
@@ -116,17 +177,18 @@ Custom entity restrictions are also supported:
     "skill": "smithing",
     "level": 10,
     "entity": "minecraft:custom_entity",
-    "object": "modid:entityid"
+    "object": "minecraft:chicken"
 }
 ```
 
 ### 3. Item
 
-Locks the use of items. Example:
+Locks the use of items.
+File: `data\wandererz\item\wiki_crossbow.json`
 
 ```json
 {
-    "replace": false,
+    "replace": true,
     "skill": "archery",
     "level": 10,
     "item": "minecraft:crossbow"
@@ -135,15 +197,16 @@ Locks the use of items. Example:
 
 "item": has to be one of the following strings:\
 ``
-"minecraft:bow","minecraft:bucket,"minecraft:crossbow","minecraft:dragon_breath","minecraft:elytra","minecraft:fishing_rod",
+"minecraft:bow","minecraft:bucket","minecraft:crossbow","minecraft:dragon_breath","minecraft:elytra","minecraft:fishing_rod",
 "minecraft:flint_and_steel","minecraft:shield","minecraft:totem_of_undying","minecraft:shears","minecraft:compass","minecraft:trident"
 ``
 
-There are also 4 special categories: `armor`, `axe`, `sword`, `tool`. Example:
+There are also five material categories: `armor`, `axe`, `sword`, `tool`, and `hoe`.
+File: `data\wandererz\item\wiki_iron_armor.json`
 
 ```json
 {
-    "replace": false,
+    "replace": true,
     "skill": "defense",
     "level": 8,
     "item": "minecraft:armor",
@@ -154,7 +217,8 @@ There are also 4 special categories: `armor`, `axe`, `sword`, `tool`. Example:
 It takes a fifth argument called "material" to determine which material of items will be locked. Each of
 these items has to be in the corresponding fabric item tag.
 
-Custom item restrictions are also supported — use them only if the previous two options don't work:
+Custom item restrictions are also supported. Replace `object` to target a modded item.
+File: `data\wandererz\item\wiki_spyglass.json`
 
 ```json
 {
@@ -162,13 +226,14 @@ Custom item restrictions are also supported — use them only if the previous tw
     "skill": "smithing",
     "level": 10,
     "item": "minecraft:custom_item",
-    "object": "modid:itemid"
+    "object": "minecraft:spyglass"
 }
 ```
 
 ### 4. Brewing
 
-Locks the use of brewing ingredient items at the brewing table. Example:
+Locks the use of brewing ingredient items at the brewing table.
+File: `data\wandererz\brewing\wiki_golden_carrot.json`
 
 ```json
 {
@@ -186,7 +251,8 @@ items. Hardcoded to the alchemy skill.
 
 ### 5. Mining
 
-Locks the drop from blocks. Example:
+Locks drops from blocks, using the mining skill.
+File: `data\wandererz\mining\wiki_coal.json`
 
 ```json
 {
@@ -201,11 +267,12 @@ Locks the drop from blocks. Example:
 ```
 
 The player can still break the listed blocks, but they won't drop anything and the block-breaking process
-is 50% slower (by default).
+is 50% slower (by default). Use explicit block IDs here: this core loader does not support `#block_tags`.
 
 ### 6. Smithing
 
-Restricts crafting items at the smithing table. Example:
+Restricts crafting items at the smithing table.
+File: `data\wandererz\smithing\wiki_netherite.json`
 
 ```json
 {
@@ -223,7 +290,8 @@ they reach the level. Hardcoded to the smithing skill.
 
 ### 7. Crafting
 
-Restricts crafting items at the crafting table and player GUI. Example:
+Restricts crafting items at the crafting table and player GUI.
+File: `data\wandererz\crafting\wiki_sticks.json`
 
 ```json
 {
@@ -244,42 +312,50 @@ configured in `wandererz.json5`.
 
 ### Full list of available entities
 
-See [`data/wandererz`](https://github.com/Atlasroar/LevelZ/tree/1.20/src/main/resources/data/wandererz)
+See [`data/wandererz`](https://github.com/Atlasroar/WandererZ/tree/1.20/src/main/resources/data/wandererz)
 in the repo for the current built-in defaults.
 
 ### Example Datapack
 
-Check out the [`exampleDatapack`](https://github.com/Atlasroar/LevelZ/tree/1.20/exampleDatapack) folder for
-an example of how it can look. Every level is set to 0 in this pack.
+Check out [`exampleDatapack`](https://github.com/Atlasroar/WandererZ/tree/1.20/exampleDatapack)
+for a working layout, including the new nutrition examples. Do not assume every setting in that pack
+is zero. Mining/brewing/smithing `replace` acts on the whole level group; crafting also matches the
+skill. Named block/entity/item replacement acts on the target category/material/object.
 
 ### Advancement criteria
 
 WandererZ provides two advancement criterion triggers, `wandererz:level` and `wandererz:skill`.
 
-The first one triggers when the player reaches the set level:
+The first one triggers when the player reaches the set level.
+File: `data\wandererz_custom\advancements\level_100.json`
 
 ```json
-"criteria": {
+{
+  "criteria": {
     "levelexample": {
-        "trigger": "wandererz:level",
-        "conditions": {
-            "level": 100
-        }
+      "trigger": "wandererz:level",
+      "conditions": {
+        "level": 100
+      }
     }
+  }
 }
 ```
 
-The second one triggers when the player reaches the set skill level:
+The second one triggers when the player reaches the set skill level.
+File: `data\wandererz_custom\advancements\health_20.json`
 
 ```json
-"criteria": {
+{
+  "criteria": {
     "otherlevelexample": {
-        "trigger": "wandererz:skill",
-        "conditions": {
-            "skill_name": "health",
-            "skill_level": 20
-        }
+      "trigger": "wandererz:skill",
+      "conditions": {
+        "skill_name": "health",
+        "skill_level": 20
+      }
     }
+  }
 }
 ```
 
@@ -293,9 +369,7 @@ handy for building datapack JSON files without hunting down ids manually.
 
 ## 2. Jobs datapacks
 
-Folder path: `data\jobsaddon\FOLDER\YOURFILE.json`
-
-Caution! Make sure you name the files differently than the existing ones.
+Folder path: `data\jobsaddon\<job>\<name>.json`.
 
 There are 8 different folders, one per job:
 
@@ -308,7 +382,8 @@ There are 8 different folders, one per job:
 7. smither
 8. warrior
 
-The structure of each file is mostly the same but has a few per-job differences. Example:
+The structure is similar for each job. This is a complete smither XP file:
+`data\jobsaddon\smither\wiki_iron_sword.json`
 
 ```json
 {
@@ -321,15 +396,18 @@ The structure of each file is mostly the same but has a few per-job differences.
 }
 ```
 
-The key (`"5"` in this example) is the experience given for each qualifying action within that job. Set
-`"replace"` to `true` to overwrite the default datapack shipped by the mod. The meaning of the `"items"`
+The key (`"5"` in this example) is **XP per qualifying action, not the required job level**.
+The loader only reads keys from `0` through `jobMaxLevel - 1`; keep XP keys in that range.
+`"replace": true` replaces the XP bucket for that job, not just the listed item. To override one built-in
+file reliably, use its exact resource path. The meaning of the `"items"`
 list (or other lists) depends on which job folder it's in — e.g. within `smither` it's item outputs from
 the anvil/smithing table, within `fisher` it's catchable fish items.
 
 ### 1. Brewer
 
-Defines `"effects"` for potion brewing at the brewing table and `"enchantments"` for enchanting items at
-the enchantment table.
+Defines `"effects"` as **potion registry IDs**, not status-effect IDs, and `"enchantments"` as enchantment
+IDs. For example, use `minecraft:swiftness`, not `minecraft:speed`.
+File: `data\jobsaddon\brewer\wiki_brewer.json`
 
 ```json
 {
@@ -337,7 +415,7 @@ the enchantment table.
         "replace": false,
         "effects": [
             "minecraft:regeneration",
-            "minecraft:speed",
+            "minecraft:swiftness",
             "minecraft:water_breathing"
         ]
     },
@@ -358,6 +436,7 @@ the enchantment table.
 ### 2. Builder
 
 Defines `"blocks"` for placing blocks on the ground. Block tags can be used — put a `#` in front.
+File: `data\jobsaddon\builder\wiki_builder.json`
 
 ```json
 {
@@ -365,7 +444,8 @@ Defines `"blocks"` for placing blocks on the ground. Block tags can be used — 
         "replace": false,
         "blocks": [
             "minecraft:grass_block",
-            "minecraft:dirt"
+            "minecraft:dirt",
+            "#minecraft:planks"
         ]
     },
     "10": {
@@ -379,7 +459,9 @@ Defines `"blocks"` for placing blocks on the ground. Block tags can be used — 
 
 ### 3. Farmer
 
-Defines `"items"` for block drops like wheat and `"crafting"` for craftable items including smoker outputs.
+Defines `"items"` for crop drops, `"crafting"` for crafted outputs, and a separate `"smoker"` array
+for smoker outputs.
+File: `data\jobsaddon\farmer\wiki_farmer.json`
 
 ```json
 {
@@ -389,7 +471,9 @@ Defines `"items"` for block drops like wheat and `"crafting"` for craftable item
             "minecraft:wheat"
         ],
         "crafting": [
-            "minecraft:cake",
+            "minecraft:cake"
+        ],
+        "smoker": [
             "minecraft:baked_potato"
         ]
     }
@@ -400,13 +484,14 @@ Defines `"items"` for block drops like wheat and `"crafting"` for craftable item
 
 Defines `"items"` for item drops while fishing, `"entities"` for killing entities, and `"crafting"` for
 craftable items.
+File: `data\jobsaddon\fisher\wiki_fisher.json`
 
 ```json
 {
     "5": {
         "replace": false,
         "items": [
-            "minecraft:raw_cod"
+            "minecraft:cod"
         ],
         "entities": [
             "minecraft:cod"
@@ -421,6 +506,7 @@ craftable items.
 ### 5. Lumberjack
 
 Defines `"blocks"` for breaking these blocks.
+File: `data\jobsaddon\lumberjack\wiki_lumberjack.json`
 
 ```json
 {
@@ -436,6 +522,7 @@ Defines `"blocks"` for breaking these blocks.
 ### 6. Miner
 
 Defines `"blocks"` for breaking these blocks.
+File: `data\jobsaddon\miner\wiki_miner.json`
 
 ```json
 {
@@ -451,6 +538,7 @@ Defines `"blocks"` for breaking these blocks.
 ### 7. Smither
 
 Defines `"items"` for craftable items including other furnace outputs.
+File: `data\jobsaddon\smither\wiki_smither.json`
 
 ```json
 {
@@ -467,6 +555,7 @@ Defines `"items"` for craftable items including other furnace outputs.
 ### 8. Warrior
 
 Defines `"entities"` for killing them.
+File: `data\jobsaddon\warrior\wiki_warrior.json`
 
 ```json
 {
@@ -489,10 +578,34 @@ A few built-in tags provide extra hooks:
 - `builder_placing_blocks` — blocks which the builder can place for experience
 - `miner_breaking_blocks` — blocks which the miner can break for experience
 
+Item tags use `data\jobsaddon\tags\items\<tag>.json`; block tags use
+`data\jobsaddon\tags\blocks\<tag>.json`. Tags classify actions but do not by themselves set an XP amount;
+define the matching job XP mapping too. Only the builder's XP `"blocks"` list above supports the
+`#tag` syntax; do not assume the other XP arrays expand tags.
+
+File: `data\jobsaddon\tags\blocks\builder_placing_blocks.json`
+
+```json
+{
+  "replace": false,
+  "values": ["minecraft:oak_planks"]
+}
+```
+
+File: `data\jobsaddon\tags\items\farmer_crafting_items.json`
+
+```json
+{
+  "replace": false,
+  "values": ["minecraft:paper"]
+}
+```
+
 ### Restriction
 
 You can restrict recipes by their id from granting Jobs experience. The file goes in a folder called
-`restricted`:
+`restricted`. This does **not** disable crafting the recipe.
+File: `data\jobsaddon\restricted\wiki_recipes.json`
 
 ```json
 {
@@ -507,16 +620,19 @@ You can restrict recipes by their id from granting Jobs experience. The file goe
 
 Jobs provides an advancement criterion trigger called `jobsaddon:job_up`. It triggers when the player
 reaches the set job level.
+File: `data\wandererz_custom\advancements\miner_100.json`
 
 ```json
-"criteria": {
+{
+  "criteria": {
     "miner_level_100": {
-        "trigger": "jobsaddon:job_up",
-        "conditions": {
-            "job_name": "miner",
-            "job_level": 100
-        }
+      "trigger": "jobsaddon:job_up",
+      "conditions": {
+        "job_name": "miner",
+        "job_level": 100
+      }
     }
+  }
 }
 ```
 
@@ -551,11 +667,16 @@ Settings which can be overridden per-dimension:
 - `positiveHeightIncreasion`
 - `negativeHeightIncreasion`
 
-Example — stronger, faster-scaling Nether difficulty:
+Example: a Nether-specific curve. Coordinates below explicitly choose the origin as the distance center;
+omit them to use the loader's default center behavior. Preserve the upstream spellings
+`positiveHeightIncreasion` and `negativeHeightIncreasion`.
+File: `data\rpgdifficulty\difficulty\wiki_nether.json`
 
 ```json
 {
     "dimension": "minecraft:the_nether",
+    "distanceCoordinatesX": 0,
+    "distanceCoordinatesZ": 0,
     "increasingDistance": 300,
     "distanceFactor": 0.1,
     "increasingTime": 60,
@@ -578,6 +699,21 @@ Example — stronger, faster-scaling Nether difficulty:
 See [Player: RPG Difficulty](Player-RpgDifficulty) for what each of these config fields controls in plain
 language.
 
+Global-only settings such as `levelFactor` and `playerRadius` stay in
+`config/WandererZ/rpgdifficulty.json`; adding them to a dimension JSON does not make them per-dimension.
+Omitted supported fields inherit the global config. Avoid multiple files targeting the same dimension.
+
+File: `data\c\tags\entity_types\bosses.json`
+
+```json
+{
+  "replace": false,
+  "values": ["minecraft:elder_guardian"]
+}
+```
+
+This adds Elder Guardians to the common boss classification without removing other packs' entries.
+
 ---
 
 ## 4. Tiered datapacks
@@ -586,15 +722,18 @@ Folder path: `data\tiered\item_attributes\FOLDER\YOURFILE.json`
 
 Tiered is entirely data-driven, which means you can add, modify, and remove tier modifiers as you see fit.
 Use any subfolder name you like under `item_attributes` to organize your files (the built-in defaults use
-folders like `all_armor`, `melee_weapons`, `ranged_weapons`, etc.) — Caution! Make sure you name the files
-differently than the existing ones.
+folders like `all_armor`, `melee_weapons`, `ranged_weapons`, etc.).
+New modifiers need a unique JSON `"id"` and filename. To change an existing modifier, override its
+**exact original resource path**; do not put duplicate modifier IDs in differently named files.
 
 Here's an example modifier called "Hasteful," which grants additional dig speed when any of the valid
-tools are held:
+tools are held. `ADDITION` is used because the custom dig-speed attribute starts at zero; a purely
+multiplicative modifier on a zero base would not provide the intended bonus.
+File: `data\tiered\item_attributes\custom\hasteful.json`
 
 ```json
 {
-  "id": "tiered:hasteful",
+  "id": "wandererz_custom:hasteful",
   "verifiers": [
     {
       "tag": "c:pickaxes"
@@ -608,14 +747,14 @@ tools are held:
   ],
   "weight": 10,
   "style": {
-    "color": "GREEN"
+    "color": "green"
   },
   "attributes": [
     {
-      "type": "generic.dig_speed",
+      "type": "tiered:generic.dig_speed",
       "modifier": {
-        "name": "tiered:hasteful",
-        "operation": "MULTIPLY_TOTAL",
+        "name": "wandererz_custom:hasteful",
+        "operation": "ADDITION",
         "amount": 0.10
       },
       "optional_equipment_slots": [
@@ -628,11 +767,11 @@ tools are held:
 
 ### Attributes
 
-Tiered provides 3 custom attributes in addition to the vanilla ones: Dig Speed, Crit Chance, and Durability.
+Tiered provides four custom attributes: Dig Speed, Crit Chance, Durability, and Ranged Attack Damage.
 Dig Speed increases block-breaking speed (think: haste), Crit Chance adds a random chance to crit when
 using a tool, and Durability increases the item's max durability.
 
-Available attribute types: `generic.armor`, `generic.armor_toughness`, `generic.dig_speed`,
+Available attribute types: `minecraft:generic.armor`, `minecraft:generic.armor_toughness`, `tiered:generic.dig_speed`,
 `tiered:generic.durable`, `generic.max_health`, `generic.movement_speed`, `reach-entity-attributes:reach`,
 `generic.luck`, `generic.attack_damage`, `tiered:generic.crit_chance`, `reach-entity-attributes:attack_range`,
 `tiered:generic.range_attack_damage`.
@@ -642,20 +781,37 @@ Available attribute types: `generic.armor`, `generic.armor_toughness`, `generic.
 A verifier (in the `"verifiers"` array of a modifier file) defines whether a given item or tag is valid for
 the modifier.
 
-A specific item ID can be specified with:
+A specific item verifier can be used instead of the tag verifiers above. This complete second modifier
+also demonstrates optional custom NBT.
+File: `data\tiered\item_attributes\custom\lucky_sword.json`
 
 ```json
-"id": "minecraft:apple"
+{
+  "id": "wandererz_custom:lucky_sword",
+  "verifiers": [{"id": "minecraft:iron_sword"}],
+  "weight": 10,
+  "style": {"color": "green"},
+  "attributes": [
+    {
+      "type": "minecraft:generic.luck",
+      "modifier": {
+        "name": "wandererz_custom:lucky_sword",
+        "operation": "ADDITION",
+        "amount": 1.0
+      },
+      "optional_equipment_slots": ["MAINHAND"]
+    }
+  ],
+  "nbtValues": {"PackMakerMark": "lucky"}
+}
 ```
 
-and a tag can be specified with:
+For a tag verifier use `{"tag": "c:helmets"}` inside `verifiers`, as in the full Hasteful example.
+Verifiers are alternatives (OR). Attribute operations are `ADDITION`, `MULTIPLY_BASE`, or
+`MULTIPLY_TOTAL`; valid slot names are `MAINHAND`, `OFFHAND`, `HEAD`, `CHEST`, `LEGS`, and `FEET`.
 
-```json
-"tag": "c:helmets"
-```
-
-Tiered doesn't provide its own item tags, but [AutoTag](https://github.com/apace100/autotag) — a required
-dependency, bundled compatibility-wise but installed separately — generates several convention-based tags,
+Tiered uses [AutoTag](https://github.com/apace100/autotag), a required separately installed dependency,
+to generate convention-based item tags,
 documented on its own repo README. Example tags AutoTag provides: `c:tools`, `c:pickaxes`, `c:axes`,
 `c:shovels`, `c:hoes`, `c:swords`, `c:armor`, `c:helmets`, `c:chestplates`, `c:leggings`, `c:boots`, and
 several more.
@@ -670,25 +826,23 @@ applied to an item, and vice versa.
 Custom NBT can be added via `"nbtValues"`; it supports only string, boolean, integer, and double values.
 Caution! Once applied, NBT keys won't get removed if the modifier changes later — only the values update.
 
-```json
-"nbtValues": {
-  "Damage": 100,
-  "key": "value"
-}
-```
+The complete Lucky Sword example above adds a string NBT value without overwriting vanilla durability.
 
 ### Tooltip borders
 
-Custom tooltip borders can be set via a resource pack:
+Custom tooltip borders are **client resource-pack content**, not server datapack content.
+Use a separate resource pack with the same `pack_format: 15` metadata scaffold:
 
 - The border texture has to be in the `assets\tiered\textures\gui` folder.
 - The definition has to be a JSON file placed inside the `assets\tiered\tooltips` folder.
 - `background_gradient` can also be set.
 - Gradients use hex color codes; see [this gist](https://gist.github.com/lopspower/03fb1cc0ac9f32ef38f4) for
   transparency reference.
-- Check out the default datapack under
-  [`src/main/resources/assets/tiered/tooltips`](https://github.com/Atlasroar/LevelZ/tree/1.20/src/main/resources/assets/tiered/tooltips)
+- Check out the built-in resource definitions under
+  [`src/main/resources/assets/tiered/tooltips`](https://github.com/Atlasroar/WandererZ/tree/1.20/src/main/resources/assets/tiered/tooltips)
   in the repo for examples.
+
+File (client resource pack): `assets\tiered\tooltips\wiki_tooltips.json`
 
 ```json
 {
@@ -699,8 +853,8 @@ Custom tooltip borders can be set via a resource pack:
             "end_border_gradient": "FF565656",
             "texture": "tiered_borders",
             "decider": [
-                "set_the_id_here",
-                "tiered:common_armor"
+                "wandererz_custom:hasteful",
+                "wandererz_custom:lucky_sword"
             ]
         }
     ]
@@ -714,7 +868,8 @@ called "addition" on the right. The addition slot only accepts items in the `tie
 tag. The base slot accepts the item's own reforging material if one exists in the datapack definition,
 otherwise it falls back to the `tiered:reforge_base_item` tag.
 
-Base-slot overrides go in `data\tiered\reforge_items\YOURFILE.json`:
+Base-slot overrides go in `data\tiered\reforge_items\<name>.json`.
+File: `data\tiered\reforge_items\wiki_bow.json`
 
 ```json
 {
@@ -727,8 +882,35 @@ Base-slot overrides go in `data\tiered\reforge_items\YOURFILE.json`:
 }
 ```
 
-The `tiered:modifier_restricted` item tag can be used to exclude specific items from receiving modifiers at
-all, including reforging.
+The `tiered:modifier_restricted` item tag can exclude items from modifiers/reforging.
+File: `data\tiered\tags\items\modifier_restricted.json`
+
+```json
+{
+  "replace": false,
+  "values": ["minecraft:wooden_sword"]
+}
+```
+
+File: `data\tiered\tags\items\reforge_addition.json`
+
+```json
+{
+  "replace": false,
+  "values": ["minecraft:diamond"]
+}
+```
+
+File: `data\tiered\tags\items\reforge_base_item.json`
+
+```json
+{
+  "replace": false,
+  "values": ["minecraft:iron_ingot"]
+}
+```
+
+These are tag additions. Use `replace: true` only when intentionally replacing all defaults in that tag.
 
 ### Commands
 
@@ -760,22 +942,41 @@ ingredients like flour, milk, or crafting components without a food component). 
 `spoiledz:non_spoiling_items` to opt a food item *out* of spoiling (e.g. alcohol, jam, cured/dried goods —
 anything shelf-stable that would otherwise auto-spoil just by being edible).
 
-Example — adding a custom food item to the spoiling list:
+File: `data\spoiledz\tags\items\spoiling_items.json`
 
 ```json
 {
     "replace": false,
     "values": [
-        "modid:custom_stew"
+        {"id": "modid:perishable_ingredient", "required": false}
     ]
 }
 ```
+
+Replace the placeholder ID with a real non-food ingredient. `required: false` makes the template safe
+when the supplying mod is absent. Optional tag syntax is not the same as nutrition's item-value format.
+
+File: `data\spoiledz\tags\items\non_spoiling_items.json`
+
+```json
+{
+  "replace": false,
+  "values": [
+    "minecraft:bread",
+    {"id": "modid:preserved_food", "required": false}
+  ]
+}
+```
+
+This example deliberately makes bread shelf-stable, plus optionally exempts a modded preserved food.
+Removing an edible item from `spoiling_items` alone will **not** stop it spoiling: use the exemption tag.
 
 Non-tag spoilage behavior (season count to fully spoil, whether crafting resets spoilage) is controlled
 entirely through the config screen — see [Configuration](Player-Configuration) and
 [Player: Food Spoilage](Player-SpoiledZ). As of v2.5.0, the negative effects from eating spoiled food are
 fixed/static (no RNG) and only trigger once an item is 25% freshness or less remaining — not datapack- or
-config-driven, since they're intentionally no longer configurable chance values.
+config-driven for chance or effect selection. `effectDuration` remains configurable. At 0% freshness,
+tracked stacks become rotten flesh; see [Food Spoilage](Player-SpoiledZ).
 
 ### Bundled optional compat (v2.5.1+)
 
@@ -798,3 +999,115 @@ This is pure data (no Java compat code, no new Gradle dependency) — if you wan
 pack, add/override entries in your own `data/spoiledz/tags/items/*.json` the same way as any other datapack
 tag.
 
+---
+
+## 6. Nutrition datapacks
+
+NutritionZ is integrated in v2.7.0. Its original `nutritionz` namespace is retained for data, but its
+55 optional built-in compatibility packs are registered as `wandererz:*_nutrition_compat`.
+See [integration details](Developer-NutritionZ-Integration).
+
+### Food and cake values
+
+File: `data\wandererz_custom\nutrition\custom_foods.json`
+
+```json
+{
+  "minecraft:bread": {
+    "carbohydrates": 12,
+    "protein": 2,
+    "fat": 1,
+    "vitamins": 0,
+    "minerals": 1
+  },
+  "minecraft:cake": {
+    "carbohydrates": 8,
+    "protein": 2,
+    "fat": 4,
+    "vitamins": 0,
+    "minerals": 1
+  }
+}
+```
+
+Each entry maps a real item ID to **nonnegative integer** amounts. Omitted nutrient fields become zero.
+An item override replaces its entire five-value tuple; it does not add to the default tuple. Cake values
+are applied per consumed slice. For food/drinks from a mod, replace a key with its installed item ID.
+No `values` array or per-item `required` field is supported here.
+
+Both `nutrition` and `nutrition_manager` scan all namespaces. For **different resource paths**, the
+`nutritionz` namespace loads first, followed by other namespaces in identifier order; later definitions
+win. A different filename is not a guaranteed override within `nutritionz`. To override a specific
+built-in file, use its exact namespace/path in your higher-priority pack. The `wandererz_custom`
+namespace used above loads after `nutritionz` defaults; a later-sorting namespace can still redefine it.
+
+To disable one food's nutrition, define its item ID with all five amounts zero. Removing an override file
+restores definitions supplied by lower-priority packs on reload.
+
+### High and low effects
+
+File: `data\wandererz_custom\nutrition_manager\protein.json`
+
+```json
+{
+  "protein": {
+    "replace": true,
+    "positive": {
+      "minecraft:generic.attack_damage": {
+        "operation": "ADDITION",
+        "value": 2.0
+      }
+    },
+    "negative": {
+      "minecraft:weakness": {
+        "duration": 319,
+        "amplifier": 0
+      }
+    }
+  }
+}
+```
+
+Group keys are `carbohydrates`, `protein`, `fat`, `vitamins`, and `minerals`.
+`positive` is used at/above `positiveNutrition`; `negative` at/below `negativeNutrition`.
+Thresholds/max belong in `config/WandererZ/nutritionz.json5`.
+
+Attribute entries use a registry ID, `operation` (`ADDITION`, `MULTIPLY_BASE`, `MULTIPLY_TOTAL`),
+and **`value`** (not Tiered's `amount`). Negative values are allowed for attribute penalties.
+Status-effect entries use a registry ID, positive integer `duration` in ticks, and nonnegative
+zero-based `amplifier` (`0` means level I).
+
+Each supplied side replaces that entire side; an omitted side is preserved unless `"replace": true`
+clears both first. An empty object disables the supplied side. The imported upstream defaults include
+positive attribute values on some low-nutrition sides; this example intentionally replaces protein's
+low side with Weakness rather than assuming it is already a penalty.
+
+### Clearing a group's effects
+
+File: `data\wandererz_custom\nutrition_manager\disable_minerals.json`
+
+```json
+{
+  "minerals": {
+    "replace": true,
+    "positive": {},
+    "negative": {}
+  }
+}
+```
+
+This leaves the mineral meter/food values in place but removes both mineral-effect definitions.
+After `/reload`, item tooltips are resynchronized to connected players and attribute changes are
+reconciled on the next periodic check (about one second). Previously applied status effects expire
+normally. Attribute modifiers do not stack repeatedly across reloads or threshold transitions.
+
+---
+
+## 7. Party configuration (not a datapack)
+
+Party has **no datapack loader, data namespace, or party-specific advancement criterion**.
+Do not create a fictitious `data\partyaddon\...` folder expecting party-size/XP-sharing controls.
+Use the [Party configuration template](Developer-PartyAddon-Integration#configuration-template-not-a-datapack)
+or the [GroupManager API](Developer-API-Usage#party-groupmanager-static-utilities).
+Normal vanilla advancements/functions can still be included in the same pack, but that does not make
+Party's configuration datapack-driven.

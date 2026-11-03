@@ -1,15 +1,22 @@
 # WandererZ Wiki
 
 WandererZ (renamed from LevelZ in v2.0.0) is a Fabric mod for Minecraft 1.20.1 that adds player levels,
-allocatable skill points, and now fully integrates five formerly-separate addon mods: the **Jobs** system
+allocatable skill points, and now fully integrates six formerly-separate addon mods: the **Jobs** system
 (since v1.5.0, formerly *JobsAddon*), **RPG Difficulty** (since v1.6.0, formerly *RpgDifficulty*),
-**Tiered** (since v2.1.0, formerly *Tiered*), **Party** (since v2.2.0, formerly *PartyAddon*), and
-**Food Spoilage** (since v2.3.0, formerly *SpoiledZ*). One jar, one config menu, one mod id (`wandererz`).
+**Tiered** (since v2.1.0), **Party** (since v2.2.0, formerly *PartyAddon*),
+**Food Spoilage** (since v2.3.0, formerly *SpoiledZ*), and **Nutrition** (since v2.7.0, formerly
+*NutritionZ*). One jar, one config menu, one mod id (`wandererz`).
+
+**Current release: [WandererZ v2.7.0](https://github.com/Atlasroar/WandererZ/releases/tag/v2.7.0).**
+Nutrition adds five nutrient meters, food/cake nutrition, Shift-hover food tooltips, configurable effects,
+and 55 optional compatibility datapacks. All configuration files now live under `config/WandererZ/`.
+See [Nutrition](Player-NutritionZ) and [Configuration](Player-Configuration).
 
 This wiki has two tracks:
 
 ### 📘 [Player Guide](Player-Guide)
-For players and server admins who just want to know what the mod does, how to level up, how the Jobs, RPG Difficulty, Tiered, Party, and Food Spoilage systems work, and how to configure it.
+For players and server admins who want to learn progression, jobs, mob difficulty, equipment tiers,
+parties, spoilage, nutrition, and server configuration.
 
 - [Getting Started](Player-Getting-Started)
 - [Levels & Skills](Player-Levels-And-Skills)
@@ -18,12 +25,14 @@ For players and server admins who just want to know what the mod does, how to le
 - [Tiered](Player-Tiered)
 - [Party](Player-PartyAddon)
 - [Food Spoilage](Player-SpoiledZ)
+- [Nutrition](Player-NutritionZ)
 - [Configuration](Player-Configuration)
 - [Compatibility](Player-Compatibility)
 - [FAQ](Player-FAQ)
 
 ### 🛠️ [Developer Guide](Developer-Guide)
-For contributors and addon authors who want to understand the internals, the public API, the mixin layout, and the reasoning behind how JobsAddon, RpgDifficulty, Tiered, PartyAddon, and SpoiledZ were merged in.
+For contributors, addon authors, and pack makers: internals, public APIs, integration methodology,
+and complete datapack templates with file paths for every data-driven system.
 
 - [Architecture & Internal Jar Breakdown](Developer-Architecture)
 - [API Usage](Developer-API-Usage)
@@ -32,8 +41,9 @@ For contributors and addon authors who want to understand the internals, the pub
 - [Tiered Integration (Methodology)](Developer-Tiered-Integration)
 - [PartyAddon Integration (Methodology)](Developer-PartyAddon-Integration)
 - [SpoiledZ Integration (Methodology)](Developer-SpoiledZ-Integration)
+- [NutritionZ Integration and Templates](Developer-NutritionZ-Integration)
 - [Datapack Creation](Developer-Datapack-Creation)
 - [Build & Release Process](Developer-Build-And-Release)
 
 ---
-Source: [Atlasroar/LevelZ](https://github.com/Atlasroar/LevelZ) · Issues: [Bug reports / feature requests](https://github.com/Atlasroar/LevelZ/issues/new/choose) · Latest release: [v2.3.0](https://github.com/Atlasroar/LevelZ/releases/tag/v2.3.0)
+Source: [Atlasroar/WandererZ](https://github.com/Atlasroar/WandererZ) · Issues: [Bug reports / feature requests](https://github.com/Atlasroar/WandererZ/issues/new/choose) · Latest release: [v2.7.0](https://github.com/Atlasroar/WandererZ/releases/tag/v2.7.0)

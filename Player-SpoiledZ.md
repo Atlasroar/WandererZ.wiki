@@ -12,8 +12,12 @@ the current in-game season from [Fabric Seasons](https://modrinth.com/mod/fabric
   passed since they were obtained (configurable, 4 seasons to fully spoil by default).
 - Spoilage is tracked on items sitting in your inventory, in containers, dropped on the ground, cooking in
   a furnace/campfire, and in crafting-result slots — so you can't dodge spoilage by stashing food away.
-- Fully spoiled food shows a distinct "spoiled" item model variant (added as overrides to vanilla food item
-  models) and can trigger a negative status effect if eaten.
+- Fully spoiled tracked stacks (0% freshness) turn into **rotten flesh**, rather than remaining edible
+  variants of the original food. The player-inventory conversion check runs every 100 ticks
+  (about five seconds); food can still age while stored elsewhere. Legacy spoiled models remain bundled.
+- Eating food at **25% freshness** always applies Poison I for `effectDuration` ticks (400 by default).
+  There is no random `effectChance` setting. If a fully spoiled stack is eaten before conversion, its
+  fallback effects are Nausea and Poison II.
 - Cake also has spoiled slice variants that change appearance as it ages.
 - Spoiled food can still be fed to composters or thrown away; some animals may still eat it depending on
   compatibility mods installed.
@@ -22,9 +26,10 @@ the current in-game season from [Fabric Seasons](https://modrinth.com/mod/fabric
 
 ## Which items spoil
 
-A built-in item tag (`spoiledz:spoiling_items`) lists which items spoil by default (wheat, egg, milk
-bucket, honey bottle, cake, and more); another tag (`spoiledz:non_spoiling_items`) explicitly excludes
-items from spoilage. Both can be extended or overridden with a datapack — see
+A food item with a vanilla food component spoils automatically. The `spoiledz:spoiling_items` tag
+also marks non-edible perishables such as wheat, egg, milk bucket, and honey bottle.
+The `spoiledz:non_spoiling_items` tag takes precedence and explicitly excludes an item.
+Both tags can be extended or overridden with a datapack — see
 [Datapack Creation](Developer-Datapack-Creation).
 
 ## Requirements
@@ -42,3 +47,10 @@ stoves, juicers, apple presses, wood-fired ovens) are tracked for spoilage too. 
 [Compatibility](Player-Compatibility) for the full list.
 
 See [Configuration](Player-Configuration) for the config screen options.
+
+## Nutrition interaction
+
+As of v2.7.0, [Nutrition](Player-NutritionZ) shares Capsaicin's food/cake events with spoilage.
+Each consumption is counted once for nutrition. These are independent systems: a spoilage tag does not
+define nutrient amounts, and receiving nutrients does not reset freshness. Nutrition continues working
+when no season provider is installed.

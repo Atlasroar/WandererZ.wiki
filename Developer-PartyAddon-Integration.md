@@ -2,6 +2,39 @@
 
 This page documents *why* and *how* [Globox1997/PartyAddon](https://github.com/Globox1997/PartyAddon/tree/1.20) was merged directly into WandererZ in v2.2.0, following the same playbook as the [JobsAddon](Developer-JobsAddon-Integration), [RpgDifficulty](Developer-RpgDifficulty-Integration), and [Tiered](Developer-Tiered-Integration) merges.
 
+**Current state (v2.7.0):** Party config now lives under `config/WandererZ/`; the main config's
+`enablePartyAddon` switch requires a restart. The historical `distributeLevelZXP` field remains named
+that way for compatibility but controls WandererZ XP.
+
+## Configuration template (not a datapack)
+
+Party has **no datapack loader or party-specific advancement criterion**. There is no supported
+`data\partyaddon\...` JSON format to template. Configure party size, invitations, sharing, and HUD through
+Mod Menu or the following file while the instance is stopped.
+
+File (instance configuration): `config\WandererZ\partyaddon.json5`
+
+```json
+{
+  "distributeVanillaXP": true,
+  "distributeLevelZXP": true,
+  "invitationTime": 1200,
+  "groupSize": 7,
+  "groupXpBonus": 0.05,
+  "fullGroupBonus": 0.5,
+  "showGroupHud": true,
+  "hudMaxWidth": 55,
+  "hudOpacity": 0.75,
+  "hudPosX": 0,
+  "hudPosY": 0
+}
+```
+
+This is valid JSON inside a JSON5 file and shows the shipped defaults, not a server datapack.
+HUD settings are client-only. For code-driven membership, use
+[GroupManager APIs](Developer-API-Usage#party-groupmanager-static-utilities).
+For the systems that do support datapacks, see the [template index](Developer-Datapack-Creation#template-index).
+
 ## Why this merge was different
 
 PartyAddon is a small player-party/group mod (invite, join, leave, kick, shared XP), but unlike Tiered — whose LevelZ coupling was a single optional compat mixin — PartyAddon shipped a **hard `modImplementation 'maven.modrinth:levelz:1.4.11+1.20.1'` dependency**. Its core feature (sharing XP among group members when any member picks up a LevelZ XP orb) directly imports `net.levelz.access.PlayerSyncAccess`, `net.levelz.entity.LevelExperienceOrbEntity`, and `net.levelz.init.KeyInit`, and one of those import points is a `@Redirect` mixin targeting a literal bytecode descriptor string, not just a plain Java import.
